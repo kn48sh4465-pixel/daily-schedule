@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>1日のタイムスケジュール＆ToDoリスト</title>
+
+  <!-- iPhone Safari ホーム画面追加時の全画面アプリ化＆グリーン系アイコン設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="スケジュール">
+  <meta name="theme-color" content="#10b981">
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Crect x='34' y='44' width='112' height='102' rx='18' fill='%23ffffff'/%3E%3Crect x='34' y='44' width='112' height='28' rx='12' fill='%23047857'/%3E%3Crect x='58' y='32' width='12' height='24' rx='6' fill='%23ffffff'/%3E%3Crect x='110' y='32' width='12' height='24' rx='6' fill='%23ffffff'/%3E%3Cpath d='M68 106 L84 122 L116 88' fill='none' stroke='%23059669' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+    // iOS Safariのホーム画面追加で確実にアイコン画像として認識されるようCanvasで180x180 PNGを生成して設定
+    (function () {
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // 鮮やかなグリーン系グラデーション背景
+        var grad = ctx.createLinearGradient(0, 0, 180, 180);
+        grad.addColorStop(0, '#059669');
+        grad.addColorStop(1, '#10b981');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 180, 180);
+
+        // 白いカレンダー本体
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(34, 46, 112, 100, 18);
+        ctx.fill();
+
+        // カレンダー上部の濃いグリーンヘッダー
+        ctx.fillStyle = '#047857';
+        ctx.beginPath();
+        ctx.roundRect(34, 46, 112, 28, [18, 18, 0, 0]);
+        ctx.fill();
+
+        // カレンダーのリング金具（左右2本）
+        ctx.fillStyle = '#ecfdf5';
+        ctx.beginPath();
+        ctx.roundRect(56, 32, 12, 24, 6);
+        ctx.roundRect(112, 32, 12, 24, 6);
+        ctx.fill();
+
+        // 中央のチェックマーク
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(66, 106);
+        ctx.lineTo(83, 123);
+        ctx.lineTo(116, 89);
+        ctx.stroke();
+
+        var link = document.getElementById('appleTouchIconLink');
+        if (link) {
+          link.href = canvas.toDataURL('image/png');
+        }
+      } catch (e) {
+        // フォールバックとして初期SVGデータURIを使用
+      }
+    })();
+  </script>
+
+  <style>
+    /* =========================================
+       カラーテーマ・デザイン変数（仕事用 / プライベート用）
+       ========================================= */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.15);
+
+      /* デフォルト：仕事用テーマ（ネイビー／ブルー系） */
+      --theme-primary: #1e40af;
+      --theme-primary-hover: #1d4ed8;
+      --theme-primary-light: #dbeafe;
+      --theme-primary-soft: #eff6ff;
+      --theme-accent: #3b82f6;
+      --theme-header-grad: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    }
+
+    /* プライベート用テーマ（グリーン／ティール系） */
+    body.theme-private {
+      --theme-primary: #0f766e;
+      --theme-primary-hover: #0d9488;
+      --theme-primary-light: #ccfbf1;
+      --theme-primary-soft: #f0fdfa;
+      --theme-accent: #14b8a6;
+      --theme-header-grad: linear-gradient(135deg, #115e59 0%, #0d9488 100%);
+    }
+
+    /* =========================================
+       ベーススタイル・リセット
+       ========================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 96px; /* 下部ナビゲーション分の余白 */
+      transition: background-color 0.25s ease;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 16px; /* iOS Safariでの自動ズーム防止 */
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* =========================================
+       アプリコンテナ（スマホ～PCまで見やすい中央配置）
+       ========================================= */
+    .app-container {
+      max-width: 640px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* =========================================
+       ヘッダー＆モード切り替え
+       ========================================= */
+    .app-header {
+      background: var(--theme-header-grad);
+      color: #ffffff;
+      padding: 16px 16px 20px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: var(--shadow-md);
+      transition: background 0.3s ease;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .date-clock-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .current-date {
+      font-size: 13px;
+      opacity: 0.9;
+      font-weight: 500;
+    }
+
+    .current-time {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn-header {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .icon-btn-header:active {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* 仕事用 / プライベート用 切り替えタブ */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--theme-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* 進捗サマリーカード */
+    .progress-card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(6px);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .progress-stats {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #ffffff;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    /* =========================================
+       メインコンテンツエリア
+       ========================================= */
+    .main-content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .section-card.hidden {
+      display: none;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-badge {
+      background: var(--theme-primary-light);
+      color: var(--theme-primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .section-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chip-btn.primary {
+      background: var(--theme-primary);
+      color: #ffffff;
+      border-color: var(--theme-primary);
+    }
+
+    .chip-btn:active {
+      opacity: 0.8;
+    }
+
+    /* =========================================
+       タイムスケジュール（タイムライン表示）
+       ========================================= */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .schedule-item {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    /* 現在進行中の予定ハイライト */
+    .schedule-item.status-now {
+      background: var(--theme-primary-soft);
+      border-color: var(--theme-accent);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+    }
+
+    /* 完了済みの予定 */
+    .schedule-item.is-done {
+      opacity: 0.6;
+      background: #f8fafc;
+    }
+
+    .schedule-item.is-done .schedule-title {
+      text-decoration: line-through;
+      color: var(--text-sub);
+    }
+
+    .schedule-time-col {
+      min-width: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-right: 2px solid var(--theme-primary-light);
+      padding-right: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .schedule-start {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--theme-primary);
+    }
+
+    .schedule-end {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .schedule-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .schedule-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .status-pill.now {
+      background: var(--theme-primary);
+      color: #ffffff;
+    }
+
+    .status-pill.upcoming {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .status-pill.past {
+      background: #f1f5f9;
+      color: #94a3b8;
+    }
+
+    .tag-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+    }
+
+    .schedule-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .schedule-memo {
+      font-size: 12px;
+      color: var(--text-sub);
+      word-break: break-word;
+    }
+
+    .schedule-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .check-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .check-circle-btn.checked {
+      background: var(--theme-primary);
+      border-color: var(--theme-primary);
+      color: #ffffff;
+    }
+
+    .mini-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-icon-btn:active {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    /* =========================================
+       ToDoリスト機能
+       ========================================= */
+    .todo-quick-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-subtle);
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 14px;
+    }
+
+    .todo-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 15px;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--theme-primary);
+      box-shadow: 0 0 0 3px var(--theme-primary-light);
+    }
+
+    .todo-options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .priority-selector {
+      display: flex;
+      gap: 4px;
+    }
+
+    .prio-radio {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: var(--text-sub);
+    }
+
+    .prio-radio.active[data-prio="high"] {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    .prio-radio.active[data-prio="medium"] {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #fcd34d;
+    }
+
+    .prio-radio.active[data-prio="low"] {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+
+    .add-todo-submit {
+      background: var(--theme-primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .todo-item.is-done {
+      background: var(--bg-subtle);
+      opacity: 0.65;
+    }
+
+    .todo-item.is-done .todo-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .todo-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .todo-text {
+      font-size: 15px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .prio-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      width: fit-content;
+    }
+
+    .prio-high { background: #fee2e2; color: #b91c1c; }
+    .prio-medium { background: #fef3c7; color: #b45309; }
+    .prio-low { background: #e0f2fe; color: #0369a1; }
+
+    .promote-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--theme-primary-soft);
+      color: var(--theme-primary);
+      border: 1px solid var(--theme-primary-light);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .promote-btn:active {
+      background: var(--theme-primary-light);
+    }
+
+    .completed-divider {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      border: 1px dashed var(--border-color);
+    }
+
+    /* =========================================
+       下部固定ナビゲーション＆FAB（追加ボタン）
+       ========================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-color);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+
+    .bottom-nav-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .view-tabs {
+      display: flex;
+      background: var(--bg-page);
+      padding: 4px;
+      border-radius: 12px;
+      flex: 1;
+    }
+
+    .view-tab-btn {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .view-tab-btn.active {
+      background: #ffffff;
+      color: var(--theme-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .fab-add-btn {
+      background: var(--theme-primary);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+      white-space: nowrap;
+    }
+
+    .fab-add-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* =========================================
+       モーダルダイアログ（予定追加・バックアップ・リセット）
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .time-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .preset-chip {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--theme-primary-soft);
+      color: var(--theme-primary);
+      border: 1px solid var(--theme-primary-light);
+      font-weight: 600;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-block {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .btn-secondary {
+      background: var(--bg-page);
+      color: var(--text-sub);
+    }
+
+    .btn-primary {
+      background: var(--theme-primary);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================
+       ルーティン定型文（テンプレート）モーダル用スタイル
+       ========================================= */
+    .routine-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .routine-card.selected {
+      background: var(--theme-primary-soft);
+      border-color: var(--theme-primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .routine-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .routine-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .routine-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .routine-preview-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .routine-preview-time {
+      font-weight: 700;
+      color: var(--theme-primary);
+      font-variant-numeric: tabular-nums;
+      min-width: 82px;
+    }
+
+    .routine-editor-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .routine-editor-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .routine-editor-row input {
+      padding: 7px 9px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body class="theme-work">
+
+  <!-- トーストメッセージ -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-container">
+    <!-- ヘッダー＆モード切替 -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="date-clock-box">
+          <span id="currentDateText" class="current-date">読み込み中...</span>
+          <span id="currentTimeText" class="current-time">00:00</span>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="icon-btn-header" id="openResetModalBtn" title="1日のリセット" aria-label="1日のリセット">
+            <!-- リセットアイコン -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn-header" id="openBackupModalBtn" title="データのバックアップ・復元" aria-label="バックアップと復元">
+            <!-- 保存・バックアップアイコン -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 仕事用 / プライベート用 モード切り替え -->
+      <div class="mode-switcher" role="tablist">
+        <button type="button" class="mode-btn active" id="modeWorkBtn" data-mode="work" role="tab" aria-selected="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+          </svg>
+          仕事用
+        </button>
+        <button type="button" class="mode-btn" id="modePrivateBtn" data-mode="private" role="tab" aria-selected="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          プライベート用
+        </button>
+      </div>
+
+      <!-- 本日の進捗サマリー -->
+      <div class="progress-card">
+        <div class="progress-header">
+          <span id="progressModeLabel">仕事用タスクの達成率</span>
+          <span id="progressStatsText" class="progress-stats">0 / 0 完了 (0%)</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progressBarFill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+      <!-- ① 1日のタイムスケジュール -->
+      <section id="scheduleSection" class="section-card" aria-label="タイムスケジュール">
+        <div class="section-header">
+          <h2 class="section-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--theme-primary)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            タイムスケジュール
+            <span id="scheduleCountBadge" class="section-badge">0件</span>
+          </h2>
+          <div class="section-actions">
+            <button type="button" class="chip-btn" id="openRoutineModalBtn" title="1日のルーティン定型文から選ぶ・保存する">
+              📋 定型文
+            </button>
+            <button type="button" class="chip-btn primary" id="openAddScheduleBtn">
+              + 予定追加
+            </button>
+          </div>
+        </div>
+
+        <div id="scheduleListContainer" class="timeline-list"></div>
+      </section>
+
+      <!-- ② ToDoリスト -->
+      <section id="todoSection" class="section-card" aria-label="ToDoリスト">
+        <div class="section-header">
+          <h2 class="section-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--theme-primary)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            ToDoリスト
+            <span id="todoCountBadge" class="section-badge">残り 0</span>
+          </h2>
+        </div>
+
+        <!-- タスク素早く追加フォーム -->
+        <form id="todoQuickForm" class="todo-quick-form">
+          <div class="todo-input-row">
+            <input type="text" id="todoTitleInput" class="text-input" placeholder="やることを入力..." required maxlength="80">
+          </div>
+          <div class="todo-options-row">
+            <div class="priority-selector" role="group" aria-label="優先度選択">
+              <button type="button" class="prio-radio active" data-prio="high">高</button>
+              <button type="button" class="prio-radio" data-prio="medium">中</button>
+              <button type="button" class="prio-radio" data-prio="low">低</button>
+            </div>
+            <button type="submit" class="add-todo-submit">
+              + 追加
+            </button>
+          </div>
+        </form>
+
+        <!-- 未完了タスク一覧 -->
+        <div id="todoActiveList" class="todo-list"></div>
+
+        <!-- 完了済みタスク折りたたみエリア -->
+        <div id="todoCompletedWrapper" style="display: none;">
+          <div class="completed-divider">
+            <span id="completedCountLabel">完了済み (0件)</span>
+            <button type="button" id="toggleCompletedBtn" class="chip-btn">表示する</button>
+          </div>
+          <div id="todoCompletedList" class="todo-list" style="margin-top: 8px; display: none;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 下部固定ナビゲーション -->
+  <nav class="bottom-nav" aria-label="表示切り替えと追加">
+    <div class="bottom-nav-inner">
+      <div class="view-tabs">
+        <button type="button" class="view-tab-btn active" data-view="both">両方表示</button>
+        <button type="button" class="view-tab-btn" data-view="schedule">予定のみ</button>
+        <button type="button" class="view-tab-btn" data-view="todo">ToDoのみ</button>
+      </div>
+      <button type="button" class="fab-add-btn" id="bottomAddScheduleBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        予定追加
+      </button>
+    </div>
+  </nav>
+
+  <!-- モーダル1：スケジュール追加・編集（ToDoからの昇格兼用） -->
+  <div id="scheduleModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="scheduleModalTitle" class="modal-title">スケジュールを追加</h3>
+        <button type="button" class="mini-icon-btn" id="closeScheduleModalBtn" aria-label="閉じる">✕</button>
+      </div>
+
+      <form id="scheduleForm">
+        <input type="hidden" id="editScheduleId">
+        <input type="hidden" id="promoteTodoId">
+
+        <div class="form-group">
+          <label class="form-label" for="schedTitleInput">予定のタイトル（必須）</label>
+          <input type="text" id="schedTitleInput" class="text-input" style="width: 100%;" placeholder="例：朝会・メール確認 / 買い物" required maxlength="60">
+          <!-- よく使う予定プリセット -->
+          <div id="presetChipsContainer" class="preset-chips"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">時間帯（開始時刻は必須）</label>
+          <div class="time-row">
+            <input type="time" id="schedStartInput" class="text-input" required>
+            <span style="color: var(--text-sub); font-weight: 700;">〜</span>
+            <input type="time" id="schedEndInput" class="text-input" placeholder="終了（任意）">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="schedTagInput">カテゴリー・タグ（任意）</label>
+          <input type="text" id="schedTagInput" class="text-input" style="width: 100%;" placeholder="例：会議、集中作業、家事、運動" maxlength="20">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="schedMemoInput">メモ（任意）</label>
+          <input type="text" id="schedMemoInput" class="text-input" style="width: 100%;" placeholder="持ち物やURL、補足メモなど" maxlength="100">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-block btn-secondary" id="cancelScheduleModalBtn">キャンセル</button>
+          <button type="submit" class="btn-block btn-primary">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル2：1日のリセット -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="resetModalTitle" class="modal-title">データの整理・リセット</h3>
+        <button type="button" class="mini-icon-btn" id="closeResetModalBtn" aria-label="閉じる">✕</button>
+      </div>
+      <p style="font-size: 14px; color: var(--text-sub); margin-bottom: 16px;">
+        現在選択中のモード（<strong id="resetCurrentModeName">仕事用</strong>）のデータを整理します。
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button type="button" class="btn-block btn-secondary" id="clearCompletedOnlyBtn">
+          完了済みの予定とToDoだけ削除
+        </button>
+        <button type="button" class="btn-block btn-secondary" id="uncheckAllBtn">
+          すべての完了チェックを外す（翌日用に再利用）
+        </button>
+        <button type="button" class="btn-block btn-danger" id="clearAllModeDataBtn">
+          このモードの予定とToDoをすべて空にする
+        </button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-block btn-secondary" id="cancelResetModalBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル3：バックアップ・復元（JSONエクスポート＆インポート） -->
+  <div id="backupModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="backupModalTitle" class="modal-title">バックアップと復元</h3>
+        <button type="button" class="mini-icon-btn" id="closeBackupModalBtn" aria-label="閉じる">✕</button>
+      </div>
+      <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 12px;">
+        スマホの履歴削除などでデータが消えるのを防ぐため、JSON形式でバックアップを保存・復元できます（仕事用・プライベート用両方を含みます）。
+      </p>
+
+      <div class="form-group">
+        <label class="form-label">1. 現在のデータを書き出す</label>
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+          <button type="button" class="btn-block btn-primary" id="copyJsonBtn" style="font-size: 13px; padding: 10px;">
+            クリップボードにコピー
+          </button>
+          <button type="button" class="btn-block btn-secondary" id="downloadJsonBtn" style="font-size: 13px; padding: 10px;">
+            ファイル保存(.json)
+          </button>
+        </div>
+        <textarea id="backupJsonTextarea" class="text-input" rows="5" style="width: 100%; font-size: 12px; font-family: monospace;" placeholder="ここにバックアップ用のJSONデータが表示されます。復元する場合は貼り付けて「復元を実行」を押してください。"></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-block btn-secondary" id="cancelBackupModalBtn">閉じる</button>
+        <button type="button" class="btn-block btn-primary" id="importJsonBtn">貼り付けたデータから復元</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル4：ルーティン定型文（選択・保存・新規作成/編集） -->
+  <div id="routineModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="routineModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="routineModalTitle" class="modal-title">1日のルーティン定型文</h3>
+        <button type="button" class="mini-icon-btn" id="closeRoutineModalBtn" aria-label="閉じる">✕</button>
+      </div>
+
+      <!-- 一覧・適用ビュー -->
+      <div id="routineListView">
+        <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+          <button type="button" class="chip-btn primary" id="saveCurrentAsRoutineBtn" style="flex: 1; justify-content: center; padding: 9px 10px;">
+            ＋ 今の予定を定型文に保存
+          </button>
+          <button type="button" class="chip-btn" id="createNewRoutineBtn" style="justify-content: center; padding: 9px 12px;">
+            新規作成
+          </button>
+        </div>
+
+        <div id="routineCardsContainer" style="max-height: 44vh; overflow-y: auto; padding-right: 2px;"></div>
+
+        <!-- 選択中の定型文を適用するボタン群 -->
+        <div id="routineApplyBar" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); display: none;">
+          <div style="font-size: 12px; font-weight: 700; color: var(--text-sub); margin-bottom: 8px;">
+            選択中：「<span id="selectedRoutineNameLabel" style="color: var(--theme-primary);"></span>」を今日の予定に反映
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button type="button" class="btn-block btn-secondary" id="applyRoutineAppendBtn" style="font-size: 13px; padding: 11px 8px;">
+              今の予定に追加
+            </button>
+            <button type="button" class="btn-block btn-primary" id="applyRoutineReplaceBtn" style="font-size: 13px; padding: 11px 8px;">
+              入れ替えて適用
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="margin-top: 12px;">
+          <button type="button" class="btn-block btn-secondary" id="cancelRoutineModalBtn">閉じる</button>
+        </div>
+      </div>
+
+      <!-- 定型文の新規作成・編集ビュー -->
+      <form id="routineEditorForm" style="display: none;">
+        <input type="hidden" id="editRoutineId">
+        <div class="form-group">
+          <label class="form-label" for="routineNameInput">定型文の名前（必須）</label>
+          <input type="text" id="routineNameInput" class="text-input" style="width: 100%;" placeholder="例：平日の基本ルーティン / 在宅ワーク日" required maxlength="40">
+        </div>
+
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label class="form-label" style="margin-bottom: 0;">含まれるスケジュール項目</label>
+            <button type="button" class="chip-btn primary" id="addRoutineItemRowBtn">+ 項目を追加</button>
+          </div>
+          <div id="routineEditorItemsContainer" style="max-height: 40vh; overflow-y: auto;"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-block btn-secondary" id="backToRoutineListBtn">一覧へ戻る</button>
+          <button type="submit" class="btn-block btn-primary">定型文を保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 1日のタイムスケジュール＆ToDoリスト（仕事用 / プライベート用）
+     * 単一HTML完結・localStorage自動保存・ルーティン定型文対応
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'daily_planner_dual_v1';
+
+      // モードごとのよく使う単発予定プリセット
+      const PRESETS = {
+        work: [
+          { title: 'メール・チャット確認', tag: 'ルーティン', start: '09:00', end: '09:30' },
+          { title: '朝会・ミーティング', tag: '会議', start: '10:00', end: '10:30' },
+          { title: '集中作業タイム', tag: '集中', start: '10:30', end: '12:00' },
+          { title: '昼休憩', tag: '休憩', start: '12:00', end: '13:00' },
+          { title: '日報・明日の準備', tag: 'まとめ', start: '17:30', end: '18:00' }
+        ],
+        private: [
+          { title: '朝のストレッチ・散歩', tag: '運動', start: '07:30', end: '08:00' },
+          { title: '買い物・買い出し', tag: '家事', start: '11:00', end: '12:00' },
+          { title: '読書・勉強タイム', tag: '自己投資', start: '15:00', end: '16:00' },
+          { title: '夕食づくり・片付け', tag: '家事', start: '18:30', end: '19:30' },
+          { title: 'リラックス・自由時間', tag: '休息', start: '21:00', end: '22:30' }
+        ]
+      };
+
+      // デフォルトの1日ルーティン定型文
+      function createDefaultRoutines() {
+        return {
+          work: [
+            {
+              id: 'rt-w-default1',
+              name: '平日の基本ルーティン（標準勤務）',
+              items: [
+                { start: '09:00', end: '09:30', title: 'メール確認・今日の優先順位整理', tag: 'ルーティン', memo: '' },
+                { start: '09:30', end: '10:00', title: '朝会・チーム共有', tag: '会議', memo: '' },
+                { start: '10:00', end: '12:00', title: '午前集中タスク（重要案件）', tag: '集中作業', memo: '' },
+                { start: '12:00', end: '13:00', title: '昼休憩', tag: '休憩', memo: '' },
+                { start: '13:00', end: '16:00', title: '打ち合わせ・実務対応', tag: '業務', memo: '' },
+                { start: '16:00', end: '17:30', title: '連絡返信・事務処理', tag: '事務', memo: '' },
+                { start: '17:30', end: '18:00', title: '日報作成・明日のタスク整理', tag: 'まとめ', memo: '' }
+              ]
+            },
+            {
+              id: 'rt-w-default2',
+              name: '集中作業・デスクワークデー',
+              items: [
+                { start: '09:00', end: '09:15', title: 'タスクリスト確認', tag: '準備', memo: '' },
+                { start: '09:15', end: '12:00', title: 'ディープワーク（資料・企画作成）', tag: '集中', memo: '通知オフで集中' },
+                { start: '12:00', end: '13:00', title: '昼休憩・散歩', tag: '休憩', memo: '' },
+                { start: '13:00', end: '15:30', title: '午後の集中ブロック', tag: '集中', memo: '' },
+                { start: '15:30', end: '17:00', title: 'レビュー・メール一括処理', tag: '連絡', memo: '' }
+              ]
+            }
+          ],
+          private: [
+            {
+              id: 'rt-p-default1',
+              name: '休日のリフレッシュ＆家事ルーティン',
+              items: [
+                { start: '08:00', end: '09:00', title: '起床・朝食・コーヒータイム', tag: '朝活', memo: '' },
+                { start: '09:00', end: '10:30', title: '部屋の掃除・洗濯', tag: '家事', memo: '' },
+                { start: '10:30', end: '12:00', title: 'スーパーで食材買い出し', tag: '買い物', memo: '' },
+                { start: '12:00', end: '13:30', title: '昼食・のんびり休憩', tag: '休息', memo: '' },
+                { start: '14:00', end: '16:00', title: '趣味・読書・自己投資タイム', tag: '趣味', memo: '' },
+                { start: '18:30', end: '20:00', title: '夕食づくり・食事', tag: '家事', memo: '' },
+                { start: '21:00', end: '22:30', title: '入浴・ストレッチ・就寝準備', tag: 'ケア', memo: '' }
+              ]
+            },
+            {
+              id: 'rt-p-default2',
+              name: '平日アフター5・夜ルーティン',
+              items: [
+                { start: '18:30', end: '19:15', title: '運動・ウォーキング', tag: '運動', memo: '' },
+                { start: '19:15', end: '20:15', title: '夕食・片付け', tag: '家事', memo: '' },
+                { start: '20:15', end: '21:30', title: '勉強・読書・自由時間', tag: '自分時間', memo: '' },
+                { start: '21:30', end: '22:30', title: 'お風呂・翌日の持ち物準備', tag: '準備', memo: '' }
+              ]
+            }
+          ]
+        };
+      }
+
+      // 初期サンプルデータ（初回起動時のみ表示）
+      function createInitialData() {
+        const defaultRoutines = createDefaultRoutines();
+        return {
+          currentMode: 'work',
+          currentView: 'both',
+          showCompletedTodos: false,
+          work: {
+            schedules: [
+              { id: 'w-s1', start: '09:00', end: '09:30', title: 'メール確認・今日の優先順位整理', tag: 'ルーティン', memo: '緊急案件がないか最初にチェック', done: true },
+              { id: 'w-s2', start: '10:00', end: '11:00', title: '定例ミーティング', tag: '会議', memo: '進捗共有と今週の課題確認', done: false },
+              { id: 'w-s3', start: '13:00', end: '15:00', title: '資料作成・集中作業', tag: '集中作業', memo: '', done: false }
+            ],
+            todos: [
+              { id: 'w-t1', title: '見積書を先方にメール送付する', priority: 'high', done: false },
+              { id: 'w-t2', title: '経費精算のレシートをまとめる', priority: 'medium', done: false },
+              { id: 'w-t3', title: '会議室の予約確認', priority: 'low', done: true }
+            ],
+            routines: defaultRoutines.work
+          },
+          private: {
+            schedules: [
+              { id: 'p-s1', start: '08:00', end: '08:30', title: '朝食・コーヒータイム', tag: '朝活', memo: '', done: true },
+              { id: 'p-s2', start: '19:00', end: '20:00', title: 'スーパーで食材の買い出し', tag: '家事', memo: '牛乳・卵・野菜を買う', done: false }
+            ],
+            todos: [
+              { id: 'p-t1', title: '水道光熱費の支払い確認', priority: 'high', done: false },
+              { id: 'p-t2', title: '週末の旅行先を調べる', priority: 'low', done: false }
+            ],
+            routines: defaultRoutines.private
+          }
+        };
+      }
+
+      // アプリ状態
+      let state = loadState();
+      let selectedPriority = 'high';
+      let selectedRoutineId = null;
+
+      // DOM要素キャッシュ
+      const els = {
+        toast: document.getElementById('toast'),
+        currentDateText: document.getElementById('currentDateText'),
+        currentTimeText: document.getElementById('currentTimeText'),
+        modeWorkBtn: document.getElementById('modeWorkBtn'),
+        modePrivateBtn: document.getElementById('modePrivateBtn'),
+        progressModeLabel: document.getElementById('progressModeLabel'),
+        progressStatsText: document.getElementById('progressStatsText'),
+        progressBarFill: document.getElementById('progressBarFill'),
+        scheduleSection: document.getElementById('scheduleSection'),
+        todoSection: document.getElementById('todoSection'),
+        scheduleCountBadge: document.getElementById('scheduleCountBadge'),
+        scheduleListContainer: document.getElementById('scheduleListContainer'),
+        todoCountBadge: document.getElementById('todoCountBadge'),
+        todoQuickForm: document.getElementById('todoQuickForm'),
+        todoTitleInput: document.getElementById('todoTitleInput'),
+        todoActiveList: document.getElementById('todoActiveList'),
+        todoCompletedWrapper: document.getElementById('todoCompletedWrapper'),
+        completedCountLabel: document.getElementById('completedCountLabel'),
+        toggleCompletedBtn: document.getElementById('toggleCompletedBtn'),
+        todoCompletedList: document.getElementById('todoCompletedList'),
+        // モーダル関連
+        scheduleModal: document.getElementById('scheduleModal'),
+        scheduleModalTitle: document.getElementById('scheduleModalTitle'),
+        scheduleForm: document.getElementById('scheduleForm'),
+        editScheduleId: document.getElementById('editScheduleId'),
+        promoteTodoId: document.getElementById('promoteTodoId'),
+        schedTitleInput: document.getElementById('schedTitleInput'),
+        schedStartInput: document.getElementById('schedStartInput'),
+        schedEndInput: document.getElementById('schedEndInput'),
+        schedTagInput: document.getElementById('schedTagInput'),
+        schedMemoInput: document.getElementById('schedMemoInput'),
+        presetChipsContainer: document.getElementById('presetChipsContainer'),
+        resetModal: document.getElementById('resetModal'),
+        resetCurrentModeName: document.getElementById('resetCurrentModeName'),
+        backupModal: document.getElementById('backupModal'),
+        backupJsonTextarea: document.getElementById('backupJsonTextarea'),
+        // ルーティン定型文モーダル関連
+        routineModal: document.getElementById('routineModal'),
+        routineModalTitle: document.getElementById('routineModalTitle'),
+        routineListView: document.getElementById('routineListView'),
+        routineCardsContainer: document.getElementById('routineCardsContainer'),
+        routineApplyBar: document.getElementById('routineApplyBar'),
+        selectedRoutineNameLabel: document.getElementById('selectedRoutineNameLabel'),
+        routineEditorForm: document.getElementById('routineEditorForm'),
+        editRoutineId: document.getElementById('editRoutineId'),
+        routineNameInput: document.getElementById('routineNameInput'),
+        routineEditorItemsContainer: document.getElementById('routineEditorItemsContainer')
+      };
+
+      // =========================================
+      // データ保存・読み込み（既存データとの互換維持）
+      // =========================================
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialData();
+          const parsed = JSON.parse(raw);
+          if (!parsed.work || !parsed.private) return createInitialData();
+          const defaults = createDefaultRoutines();
+          if (!Array.isArray(parsed.work.routines)) parsed.work.routines = defaults.work;
+          if (!Array.isArray(parsed.private.routines)) parsed.private.routines = defaults.private;
+          return parsed;
+        } catch (e) {
+          console.error('読み込みエラー:', e);
+          return createInitialData();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('保存に失敗しました（容量不足などの可能性があります）');
+        }
+      }
+
+      function generateId(prefix) {
+        return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+      }
+
+      // =========================================
+      // トースト通知
+      // =========================================
+      let toastTimer = null;
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove('show');
+        }, 2400);
+      }
+
+      // =========================================
+      // 時計・日付のリアルタイム更新
+      // =========================================
+      function updateClock() {
+        const now = new Date();
+        const days = ['日', '月', '火', '水', '木', '金', '土'];
+        const y = now.getFullYear();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        const w = days[now.getDay()];
+        els.currentDateText.textContent = `${y}年${m}月${d}日 (${w})`;
+
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        els.currentTimeText.textContent = `${hh}:${mm}`;
+      }
+
+      // 現在時刻の分換算（0〜1439）
+      function getNowMinutes() {
+        const now = new Date();
+        return now.getHours() * 60 + now.getMinutes();
+      }
+
+      function timeStrToMinutes(timeStr) {
+        if (!timeStr || !timeStr.includes(':')) return null;
+        const [h, m] = timeStr.split(':').map(Number);
+        return h * 60 + m;
+      }
+
+      // =========================================
+      // 画面全体の再描画
+      // =========================================
+      function renderAll() {
+        const mode = state.currentMode;
+        const modeData = state[mode];
+
+        // テーマ適用
+        document.body.className = mode === 'work' ? 'theme-work' : 'theme-private';
+        els.modeWorkBtn.classList.toggle('active', mode === 'work');
+        els.modeWorkBtn.setAttribute('aria-selected', mode === 'work');
+        els.modePrivateBtn.classList.toggle('active', mode === 'private');
+        els.modePrivateBtn.setAttribute('aria-selected', mode === 'private');
+
+        // 表示タブ切り替え（両方 / 予定のみ / ToDoのみ）
+        document.querySelectorAll('.view-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === state.currentView);
+        });
+        els.scheduleSection.classList.toggle('hidden', state.currentView === 'todo');
+        els.todoSection.classList.toggle('hidden', state.currentView === 'schedule');
+
+        // 進捗サマリー更新（ToDo + スケジュールの合計進捗）
+        const totalItems = modeData.todos.length + modeData.schedules.length;
+        const doneItems = modeData.todos.filter(t => t.done).length + modeData.schedules.filter(s => s.done).length;
+        const percent = totalItems === 0 ? 0 : Math.round((doneItems / totalItems) * 100);
+
+        els.progressModeLabel.textContent = mode === 'work' ? '仕事用の進捗サマリー' : 'プライベート用の進捗サマリー';
+        els.progressStatsText.textContent = `${doneItems} / ${totalItems} 完了 (${percent}%)`;
+        els.progressBarFill.style.width = `${percent}%`;
+
+        renderSchedules(modeData.schedules);
+        renderTodos(modeData.todos);
+      }
+
+      // =========================================
+      // タイムスケジュール描画
+      // =========================================
+      function renderSchedules(schedules) {
+        // 開始時刻順にソート
+        const sorted = [...schedules].sort((a, b) => a.start.localeCompare(b.start));
+        els.scheduleCountBadge.textContent = `${sorted.length}件`;
+
+        if (sorted.length === 0) {
+          els.scheduleListContainer.innerHTML = `
+            <div class="empty-state">
+              まだ予定が登録されていません。<br>右上の「+ 予定追加」またはToDoから登録できます。
+            </div>
+          `;
+          return;
+        }
+
+        const nowMin = getNowMinutes();
+
+        els.scheduleListContainer.innerHTML = sorted.map(item => {
+          const startMin = timeStrToMinutes(item.start);
+          const endMin = item.end ? timeStrToMinutes(item.end) : (startMin + 30);
+
+          let statusClass = '';
+          let statusLabel = '';
+          let statusPillClass = '';
+
+          if (item.done) {
+            statusLabel = '完了';
+            statusPillClass = 'past';
+          } else if (nowMin >= startMin && nowMin < endMin) {
+            statusClass = 'status-now';
+            statusLabel = '進行中';
+            statusPillClass = 'now';
+          } else if (nowMin < startMin) {
+            statusLabel = 'これから';
+            statusPillClass = 'upcoming';
+          } else {
+            statusLabel = '時間経過';
+            statusPillClass = 'past';
+          }
+
+          return `
+            <div class="schedule-item ${statusClass} ${item.done ? 'is-done' : ''}" data-id="${item.id}">
+              <div class="schedule-time-col">
+                <span class="schedule-start">${escapeHtml(item.start)}</span>
+                ${item.end ? `<span class="schedule-end">~${escapeHtml(item.end)}</span>` : ''}
+              </div>
+              <div class="schedule-body">
+                <div class="schedule-meta-row">
+                  <span class="status-pill ${statusPillClass}">${statusLabel}</span>
+                  ${item.tag ? `<span class="tag-pill">${escapeHtml(item.tag)}</span>` : ''}
+                </div>
+                <div class="schedule-title">${escapeHtml(item.title)}</div>
+                ${item.memo ? `<div class="schedule-memo">${escapeHtml(item.memo)}</div>` : ''}
+              </div>
+              <div class="schedule-controls">
+                <button type="button" class="check-circle-btn ${item.done ? 'checked' : ''}" data-action="toggle-sched" data-id="${item.id}" aria-label="完了切替">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </button>
+                <button type="button" class="mini-icon-btn" data-action="edit-sched" data-id="${item.id}" aria-label="編集">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  </svg>
+                </button>
+                <button type="button" class="mini-icon-btn" data-action="delete-sched" data-id="${item.id}" aria-label="削除">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================
+      // ToDoリスト描画
+      // =========================================
+      function renderTodos(todos) {
+        const prioOrder = { high: 1, medium: 2, low: 3 };
+        const prioText = { high: '優先度：高', medium: '優先度：中', low: '優先度：低' };
+
+        const activeTodos = todos
+          .filter(t => !t.done)
+          .sort((a, b) => (prioOrder[a.priority] || 9) - (prioOrder[b.priority] || 9));
+        const completedTodos = todos.filter(t => t.done);
+
+        els.todoCountBadge.textContent = `残り ${activeTodos.length}`;
+
+        if (activeTodos.length === 0) {
+          els.todoActiveList.innerHTML = `
+            <div class="empty-state">
+              未完了のタスクはありません！
+            </div>
+          `;
+        } else {
+          els.todoActiveList.innerHTML = activeTodos.map(item => `
+            <div class="todo-item" data-id="${item.id}">
+              <button type="button" class="check-circle-btn" data-action="toggle-todo" data-id="${item.id}" aria-label="完了にする">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </button>
+              <div class="todo-content">
+                <span class="prio-badge prio-${item.priority}">${prioText[item.priority] || '中'}</span>
+                <span class="todo-text">${escapeHtml(item.title)}</span>
+              </div>
+              <button type="button" class="promote-btn" data-action="promote-todo" data-id="${item.id}" title="時間を決めてスケジュールへ登録">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                </svg>
+                予定へ
+              </button>
+              <button type="button" class="mini-icon-btn" data-action="delete-todo" data-id="${item.id}" aria-label="削除">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+          `).join('');
+        }
+
+        // 完了済みエリア
+        if (completedTodos.length > 0) {
+          els.todoCompletedWrapper.style.display = 'block';
+          els.completedCountLabel.textContent = `完了済み (${completedTodos.length}件)`;
+          els.toggleCompletedBtn.textContent = state.showCompletedTodos ? '隠す' : '表示する';
+          els.todoCompletedList.style.display = state.showCompletedTodos ? 'flex' : 'none';
+
+          els.todoCompletedList.innerHTML = completedTodos.map(item => `
+            <div class="todo-item is-done" data-id="${item.id}">
+              <button type="button" class="check-circle-btn checked" data-action="toggle-todo" data-id="${item.id}" aria-label="未完了に戻す">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </button>
+              <div class="todo-content">
+                <span class="todo-text">${escapeHtml(item.title)}</span>
+              </div>
+              <button type="button" class="mini-icon-btn" data-action="delete-todo" data-id="${item.id}" aria-label="削除">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+          `).join('');
+        } else {
+          els.todoCompletedWrapper.style.display = 'none';
+        }
+      }
+
+      // XSS対策エスケープ
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // =========================================
+      // スケジュール追加・編集モーダル操作
+      // =========================================
+      function openScheduleModal(options = {}) {
+        const { editItem = null, promoteTodo = null } = options;
+        els.scheduleForm.reset();
+        els.editScheduleId.value = '';
+        els.promoteTodoId.value = '';
+
+        // プリセットチップを描画
+        const presets = PRESETS[state.currentMode] || [];
+        els.presetChipsContainer.innerHTML = presets.map((p, idx) => `
+          <button type="button" class="preset-chip" data-preset-idx="${idx}">${escapeHtml(p.title)}</button>
+        `).join('');
+
+        if (editItem) {
+          els.scheduleModalTitle.textContent = 'スケジュールを編集';
+          els.editScheduleId.value = editItem.id;
+          els.schedTitleInput.value = editItem.title;
+          els.schedStartInput.value = editItem.start;
+          els.schedEndInput.value = editItem.end || '';
+          els.schedTagInput.value = editItem.tag || '';
+          els.schedMemoInput.value = editItem.memo || '';
+        } else if (promoteTodo) {
+          els.scheduleModalTitle.textContent = 'ToDoをスケジュールに登録';
+          els.promoteTodoId.value = promoteTodo.id;
+          els.schedTitleInput.value = promoteTodo.title;
+          els.schedStartInput.value = getNextRoundedTime();
+          els.schedTagInput.value = 'ToDoから登録';
+        } else {
+          els.scheduleModalTitle.textContent = 'スケジュールを追加';
+          els.schedStartInput.value = getNextRoundedTime();
+        }
+
+        els.scheduleModal.classList.add('open');
+        setTimeout(() => els.schedTitleInput.focus(), 50);
+      }
+
+      function getNextRoundedTime() {
+        const now = new Date();
+        let h = now.getHours();
+        let m = now.getMinutes();
+        if (m < 30) {
+          m = 30;
+        } else {
+          m = 0;
+          h = (h + 1) % 24;
+        }
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+
+      function closeScheduleModal() {
+        els.scheduleModal.classList.remove('open');
+      }
+
+      // =========================================
+      // イベントリスナー登録
+      // =========================================
+
+      // 1. モード切り替え（仕事用 / プライベート用）
+      [els.modeWorkBtn, els.modePrivateBtn].forEach(btn => {
+        btn.addEventListener('click', () => {
+          const newMode = btn.dataset.mode;
+          if (state.currentMode === newMode) return;
+          state.currentMode = newMode;
+          saveState();
+          renderAll();
+          showToast(newMode === 'work' ? '「仕事用」に切り替えました' : '「プライベート用」に切り替えました');
+        });
+      });
+
+      // 2. 表示タブ切り替え（両方 / 予定のみ / ToDoのみ）
+      document.querySelectorAll('.view-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentView = btn.dataset.view;
+          saveState();
+          renderAll();
+        });
+      });
+
+      // 3. 予定追加ボタン
+      document.getElementById('openAddScheduleBtn').addEventListener('click', () => openScheduleModal());
+      document.getElementById('bottomAddScheduleBtn').addEventListener('click', () => openScheduleModal());
+      document.getElementById('closeScheduleModalBtn').addEventListener('click', closeScheduleModal);
+      document.getElementById('cancelScheduleModalBtn').addEventListener('click', closeScheduleModal);
+
+      // プリセットチップクリック
+      els.presetChipsContainer.addEventListener('click', (e) => {
+        const chip = e.target.closest('.preset-chip');
+        if (!chip) return;
+        const idx = Number(chip.dataset.presetIdx);
+        const preset = PRESETS[state.currentMode][idx];
+        if (preset) {
+          els.schedTitleInput.value = preset.title;
+          els.schedStartInput.value = preset.start;
+          els.schedEndInput.value = preset.end;
+          els.schedTagInput.value = preset.tag;
+        }
+      });
+
+      // スケジュールフォーム送信
+      els.scheduleForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = els.schedTitleInput.value.trim();
+        const start = els.schedStartInput.value;
+        const end = els.schedEndInput.value;
+        const tag = els.schedTagInput.value.trim();
+        const memo = els.schedMemoInput.value.trim();
+
+        if (!title || !start) return;
+
+        const modeData = state[state.currentMode];
+        const editId = els.editScheduleId.value;
+        const promoteId = els.promoteTodoId.value;
+
+        if (editId) {
+          const target = modeData.schedules.find(s => s.id === editId);
+          if (target) {
+            target.title = title;
+            target.start = start;
+            target.end = end;
+            target.tag = tag;
+            target.memo = memo;
+            showToast('予定を更新しました');
+          }
+        } else {
+          modeData.schedules.push({
+            id: generateId('sched'),
+            start,
+            end,
+            title,
+            tag,
+            memo,
+            done: false
+          });
+          // ToDoから昇格した場合は元のToDoを完了扱いにする
+          if (promoteId) {
+            const todoItem = modeData.todos.find(t => t.id === promoteId);
+            if (todoItem) todoItem.done = true;
+            showToast('ToDoを予定に登録しました');
+          } else {
+            showToast('予定を追加しました');
+          }
+        }
+
+        saveState();
+        renderAll();
+        closeScheduleModal();
+      });
+
+      // 4. タイムスケジュール内のボタン操作（イベント委譲）
+      els.scheduleListContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const modeData = state[state.currentMode];
+
+        if (action === 'toggle-sched') {
+          const item = modeData.schedules.find(s => s.id === id);
+          if (item) {
+            item.done = !item.done;
+            saveState();
+            renderAll();
+          }
+        } else if (action === 'edit-sched') {
+          const item = modeData.schedules.find(s => s.id === id);
+          if (item) openScheduleModal({ editItem: item });
+        } else if (action === 'delete-sched') {
+          modeData.schedules = modeData.schedules.filter(s => s.id !== id);
+          saveState();
+          renderAll();
+          showToast('予定を削除しました');
+        }
+      });
+
+      // 5. ToDo優先度選択＆追加
+      document.querySelectorAll('.prio-radio').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedPriority = btn.dataset.prio;
+          document.querySelectorAll('.prio-radio').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      els.todoQuickForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = els.todoTitleInput.value.trim();
+        if (!title) return;
+
+        state[state.currentMode].todos.unshift({
+          id: generateId('todo'),
+          title,
+          priority: selectedPriority,
+          done: false
+        });
+
+        els.todoTitleInput.value = '';
+        saveState();
+        renderAll();
+        showToast('ToDoを追加しました');
+      });
+
+      // ToDoリスト内の操作（未完了・完了済み共通）
+      function handleTodoClick(e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const modeData = state[state.currentMode];
+
+        if (action === 'toggle-todo') {
+          const item = modeData.todos.find(t => t.id === id);
+          if (item) {
+            item.done = !item.done;
+            saveState();
+            renderAll();
+          }
+        } else if (action === 'delete-todo') {
+          modeData.todos = modeData.todos.filter(t => t.id !== id);
+          saveState();
+          renderAll();
+          showToast('ToDoを削除しました');
+        } else if (action === 'promote-todo') {
+          const item = modeData.todos.find(t => t.id === id);
+          if (item) openScheduleModal({ promoteTodo: item });
+        }
+      }
+
+      els.todoActiveList.addEventListener('click', handleTodoClick);
+      els.todoCompletedList.addEventListener('click', handleTodoClick);
+
+      els.toggleCompletedBtn.addEventListener('click', () => {
+        state.showCompletedTodos = !state.showCompletedTodos;
+        saveState();
+        renderAll();
+      });
+
+      // 6. リセットモーダル操作
+      document.getElementById('openResetModalBtn').addEventListener('click', () => {
+        els.resetCurrentModeName.textContent = state.currentMode === 'work' ? '仕事用' : 'プライベート用';
+        els.resetModal.classList.add('open');
+      });
+
+      function closeResetModal() {
+        els.resetModal.classList.remove('open');
+      }
+      document.getElementById('closeResetModalBtn').addEventListener('click', closeResetModal);
+      document.getElementById('cancelResetModalBtn').addEventListener('click', closeResetModal);
+
+      document.getElementById('clearCompletedOnlyBtn').addEventListener('click', () => {
+        const modeData = state[state.currentMode];
+        modeData.schedules = modeData.schedules.filter(s => !s.done);
+        modeData.todos = modeData.todos.filter(t => !t.done);
+        saveState();
+        renderAll();
+        closeResetModal();
+        showToast('完了済みの項目を削除しました');
+      });
+
+      document.getElementById('uncheckAllBtn').addEventListener('click', () => {
+        const modeData = state[state.currentMode];
+        modeData.schedules.forEach(s => s.done = false);
+        modeData.todos.forEach(t => t.done = false);
+        saveState();
+        renderAll();
+        closeResetModal();
+        showToast('すべての完了チェックを外しました');
+      });
+
+      document.getElementById('clearAllModeDataBtn').addEventListener('click', () => {
+        const modeData = state[state.currentMode];
+        modeData.schedules = [];
+        modeData.todos = [];
+        saveState();
+        renderAll();
+        closeResetModal();
+        showToast('すべて空にしました');
+      });
+
+      // 7. バックアップ・復元モーダル操作
+      document.getElementById('openBackupModalBtn').addEventListener('click', () => {
+        els.backupJsonTextarea.value = JSON.stringify(state, null, 2);
+        els.backupModal.classList.add('open');
+      });
+
+      function closeBackupModal() {
+        els.backupModal.classList.remove('open');
+      }
+      document.getElementById('closeBackupModalBtn').addEventListener('click', closeBackupModal);
+      document.getElementById('cancelBackupModalBtn').addEventListener('click', closeBackupModal);
+
+      document.getElementById('copyJsonBtn').addEventListener('click', () => {
+        els.backupJsonTextarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('JSONデータをクリップボードにコピーしました');
+        } catch (e) {
+          showToast('テキストを選択して手動でコピーしてください');
+        }
+      });
+
+      document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const dateStr = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `daily_planner_backup_${dateStr}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('バックアップファイルを保存しました');
+        } catch (e) {
+          showToast('ファイル保存に失敗しました');
+        }
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(els.backupJsonTextarea.value.trim());
+          if (!parsed || !parsed.work || !parsed.private) {
+            showToast('データ形式が正しくありません');
+            return;
+          }
+          const defaults = createDefaultRoutines();
+          if (!Array.isArray(parsed.work.routines)) parsed.work.routines = defaults.work;
+          if (!Array.isArray(parsed.private.routines)) parsed.private.routines = defaults.private;
+          state = parsed;
+          saveState();
+          renderAll();
+          closeBackupModal();
+          showToast('バックアップからデータを復元しました');
+        } catch (e) {
+          showToast('JSONの読み込みに失敗しました。形式を確認してください');
+        }
+      });
+
+      // =========================================
+      // 8. ルーティン定型文（テンプレート）機能
+      // =========================================
+      function openRoutineModal() {
+        const routines = state[state.currentMode].routines || [];
+        if (routines.length > 0 && !routines.some(r => r.id === selectedRoutineId)) {
+          selectedRoutineId = routines[0].id;
+        } else if (routines.length === 0) {
+          selectedRoutineId = null;
+        }
+        showRoutineListView();
+        els.routineModal.classList.add('open');
+      }
+
+      function closeRoutineModal() {
+        els.routineModal.classList.remove('open');
+      }
+
+      function showRoutineListView() {
+        const modeName = state.currentMode === 'work' ? '仕事用' : 'プライベート用';
+        els.routineModalTitle.textContent = `ルーティン定型文（${modeName}）`;
+        els.routineListView.style.display = 'block';
+        els.routineEditorForm.style.display = 'none';
+        renderRoutineCards();
+      }
+
+      function renderRoutineCards() {
+        const routines = state[state.currentMode].routines || [];
+        if (routines.length === 0) {
+          els.routineCardsContainer.innerHTML = `
+            <div class="empty-state">
+              まだ定型文が登録されていません。<br>「今の予定を定型文に保存」または「新規作成」から登録できます。
+            </div>
+          `;
+          els.routineApplyBar.style.display = 'none';
+          return;
+        }
+
+        if (!routines.some(r => r.id === selectedRoutineId)) {
+          selectedRoutineId = routines[0].id;
+        }
+
+        els.routineCardsContainer.innerHTML = routines.map(rt => {
+          const isSelected = rt.id === selectedRoutineId;
+          const sortedItems = [...(rt.items || [])].sort((a, b) => a.start.localeCompare(b.start));
+          const previewHtml = sortedItems.map(it => `
+            <div class="routine-preview-item">
+              <span class="routine-preview-time">${escapeHtml(it.start)}${it.end ? '~' + escapeHtml(it.end) : ''}</span>
+              <span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(it.title)}</span>
+            </div>
+          `).join('');
+
+          return `
+            <div class="routine-card ${isSelected ? 'selected' : ''}" data-routine-id="${rt.id}">
+              <div class="routine-card-header">
+                <div class="routine-card-title">
+                  <span>${isSelected ? '●' : '○'}</span>
+                  <span>${escapeHtml(rt.name)}</span>
+                  <span class="section-badge">${sortedItems.length}件</span>
+                </div>
+                <div style="display: flex; gap: 4px;">
+                  <button type="button" class="mini-icon-btn" data-rt-action="edit" data-rt-id="${rt.id}" title="定型文を編集" aria-label="編集">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                  </button>
+                  <button type="button" class="mini-icon-btn" data-rt-action="delete" data-rt-id="${rt.id}" title="定型文を削除" aria-label="削除">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="routine-preview-list">
+                ${previewHtml || '<span style="color: var(--text-muted);">項目がありません</span>'}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const selectedRt = routines.find(r => r.id === selectedRoutineId);
+        if (selectedRt) {
+          els.routineApplyBar.style.display = 'block';
+          els.selectedRoutineNameLabel.textContent = selectedRt.name;
+        } else {
+          els.routineApplyBar.style.display = 'none';
+        }
+      }
+
+      function openRoutineEditor(options = {}) {
+        const { editRoutine = null, initialItems = null, defaultName = '' } = options;
+        els.routineListView.style.display = 'none';
+        els.routineEditorForm.style.display = 'block';
+        els.routineEditorItemsContainer.innerHTML = '';
+
+        if (editRoutine) {
+          els.routineModalTitle.textContent = 'ルーティン定型文を編集';
+          els.editRoutineId.value = editRoutine.id;
+          els.routineNameInput.value = editRoutine.name;
+          (editRoutine.items || []).forEach(item => appendRoutineEditorRow(item));
+        } else {
+          els.routineModalTitle.textContent = initialItems ? '現在の予定を定型文に保存' : '新しい定型文を作成';
+          els.editRoutineId.value = '';
+          els.routineNameInput.value = defaultName;
+          const itemsToPopulate = initialItems && initialItems.length > 0
+            ? initialItems
+            : [{ start: '09:00', end: '10:00', title: '', tag: '', memo: '' }];
+          itemsToPopulate.forEach(item => appendRoutineEditorRow(item));
+        }
+
+        setTimeout(() => els.routineNameInput.focus(), 50);
+      }
+
+      function appendRoutineEditorRow(item = {}) {
+        const row = document.createElement('div');
+        row.className = 'routine-editor-item';
+        row.innerHTML = `
+          <div class="routine-editor-row">
+            <input type="time" class="text-input rt-item-start" value="${escapeHtml(item.start || '09:00')}" required style="flex: 1;">
+            <span style="color: var(--text-sub); font-size: 13px;">〜</span>
+            <input type="time" class="text-input rt-item-end" value="${escapeHtml(item.end || '')}" style="flex: 1;">
+            <button type="button" class="mini-icon-btn remove-rt-row-btn" aria-label="行を削除">✕</button>
+          </div>
+          <div class="routine-editor-row">
+            <input type="text" class="text-input rt-item-title" value="${escapeHtml(item.title || '')}" placeholder="予定のタイトル（必須）" required maxlength="60" style="flex: 2;">
+            <input type="text" class="text-input rt-item-tag" value="${escapeHtml(item.tag || '')}" placeholder="タグ" maxlength="20" style="flex: 1; min-width: 70px;">
+          </div>
+        `;
+        els.routineEditorItemsContainer.appendChild(row);
+      }
+
+      function applySelectedRoutine(modeType) {
+        const modeData = state[state.currentMode];
+        const routine = (modeData.routines || []).find(r => r.id === selectedRoutineId);
+        if (!routine || !routine.items || routine.items.length === 0) {
+          showToast('適用できる項目がありません');
+          return;
+        }
+
+        const newSchedules = routine.items.map(it => ({
+          id: generateId('sched'),
+          start: it.start,
+          end: it.end || '',
+          title: it.title,
+          tag: it.tag || '',
+          memo: it.memo || '',
+          done: false
+        }));
+
+        if (modeType === 'replace') {
+          modeData.schedules = newSchedules;
+          showToast(`「${routine.name}」に入れ替えました`);
+        } else {
+          modeData.schedules.push(...newSchedules);
+          showToast(`「${routine.name}」を今の予定に追加しました`);
+        }
+
+        saveState();
+        renderAll();
+        closeRoutineModal();
+      }
+
+      // ルーティンモーダルのイベント登録
+      document.getElementById('openRoutineModalBtn').addEventListener('click', openRoutineModal);
+      document.getElementById('closeRoutineModalBtn').addEventListener('click', closeRoutineModal);
+      document.getElementById('cancelRoutineModalBtn').addEventListener('click', closeRoutineModal);
+
+      document.getElementById('saveCurrentAsRoutineBtn').addEventListener('click', () => {
+        const currentSchedules = state[state.currentMode].schedules || [];
+        if (currentSchedules.length === 0) {
+          showToast('保存する予定がまだありません。先に予定を追加してください');
+          return;
+        }
+        const sorted = [...currentSchedules].sort((a, b) => a.start.localeCompare(b.start));
+        const now = new Date();
+        const defaultName = `マイルーティン (${now.getMonth() + 1}/${now.getDate()})`;
+        openRoutineEditor({ initialItems: sorted, defaultName });
+      });
+
+      document.getElementById('createNewRoutineBtn').addEventListener('click', () => {
+        openRoutineEditor();
+      });
+
+      document.getElementById('backToRoutineListBtn').addEventListener('click', showRoutineListView);
+
+      document.getElementById('addRoutineItemRowBtn').addEventListener('click', () => {
+        appendRoutineEditorRow({ start: '12:00', end: '13:00', title: '', tag: '' });
+        els.routineEditorItemsContainer.scrollTop = els.routineEditorItemsContainer.scrollHeight;
+      });
+
+      els.routineEditorItemsContainer.addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('.remove-rt-row-btn');
+        if (!removeBtn) return;
+        const rows = els.routineEditorItemsContainer.querySelectorAll('.routine-editor-item');
+        if (rows.length <= 1) {
+          showToast('最低1つの項目が必要です');
+          return;
+        }
+        removeBtn.closest('.routine-editor-item').remove();
+      });
+
+      els.routineEditorForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = els.routineNameInput.value.trim();
+        if (!name) return;
+
+        const rowEls = els.routineEditorItemsContainer.querySelectorAll('.routine-editor-item');
+        const items = [];
+        rowEls.forEach(row => {
+          const start = row.querySelector('.rt-item-start').value;
+          const end = row.querySelector('.rt-item-end').value;
+          const title = row.querySelector('.rt-item-title').value.trim();
+          const tag = row.querySelector('.rt-item-tag').value.trim();
+          if (start && title) {
+            items.push({ start, end, title, tag, memo: '' });
+          }
+        });
+
+        if (items.length === 0) {
+          showToast('開始時刻とタイトルを入力した項目を1つ以上入れてください');
+          return;
+        }
+
+        items.sort((a, b) => a.start.localeCompare(b.start));
+
+        const modeData = state[state.currentMode];
+        if (!Array.isArray(modeData.routines)) modeData.routines = [];
+
+        const editId = els.editRoutineId.value;
+        if (editId) {
+          const target = modeData.routines.find(r => r.id === editId);
+          if (target) {
+            target.name = name;
+            target.items = items;
+            selectedRoutineId = target.id;
+            showToast('定型文を更新しました');
+          }
+        } else {
+          const newId = generateId('rt');
+          modeData.routines.unshift({
+            id: newId,
+            name,
+            items
+          });
+          selectedRoutineId = newId;
+          showToast('新しい定型文を保存しました');
+        }
+
+        saveState();
+        showRoutineListView();
+      });
+
+      els.routineCardsContainer.addEventListener('click', (e) => {
+        const actionBtn = e.target.closest('[data-rt-action]');
+        const modeData = state[state.currentMode];
+
+        if (actionBtn) {
+          e.stopPropagation();
+          const action = actionBtn.dataset.rtAction;
+          const rtId = actionBtn.dataset.rtId;
+          if (action === 'edit') {
+            const target = modeData.routines.find(r => r.id === rtId);
+            if (target) openRoutineEditor({ editRoutine: target });
+          } else if (action === 'delete') {
+            modeData.routines = modeData.routines.filter(r => r.id !== rtId);
+            if (selectedRoutineId === rtId) {
+              selectedRoutineId = modeData.routines[0]?.id || null;
+            }
+            saveState();
+            renderRoutineCards();
+            showToast('定型文を削除しました');
+          }
+          return;
+        }
+
+        const card = e.target.closest('.routine-card');
+        if (card) {
+          selectedRoutineId = card.dataset.routineId;
+          renderRoutineCards();
+        }
+      });
+
+      document.getElementById('applyRoutineAppendBtn').addEventListener('click', () => {
+        applySelectedRoutine('append');
+      });
+
+      document.getElementById('applyRoutineReplaceBtn').addEventListener('click', () => {
+        applySelectedRoutine('replace');
+      });
+
+      // 背景タップでモーダルを閉じる
+      [els.scheduleModal, els.resetModal, els.backupModal, els.routineModal].forEach(modal => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.remove('open');
+        });
+      });
+
+      // =========================================
+      // 初期化実行
+      // =========================================
+      updateClock();
+      renderAll();
+
+      // 15秒ごとに時刻表示と「進行中」ステータスを更新
+      setInterval(() => {
+        updateClock();
+        renderSchedules(state[state.currentMode].schedules);
+      }, 15000);
+    })();
+  </script>
+</body>
+</html>
