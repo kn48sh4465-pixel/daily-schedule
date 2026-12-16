@@ -230,6 +230,87 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     }
 
+    /* プライベート用：秘書アバター＆一言コメント枠（案1） */
+    .secretary-banner {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    body.theme-private .secretary-banner {
+      display: flex;
+    }
+
+    .secretary-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: 50% 18%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+      background: #ffffff;
+    }
+
+    .secretary-bubble {
+      flex: 1;
+      min-width: 0;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 8px 11px;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .secretary-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--theme-primary);
+      margin-bottom: 2px;
+      letter-spacing: 0.3px;
+    }
+
+    .secretary-message {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    /* プライベート用：モード切り替えボタンのミニ丸アイコン（案2） */
+    .private-mode-avatar {
+      display: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: 50% 18%;
+      border: 1.5px solid currentColor;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    body.theme-private .private-mode-avatar {
+      display: inline-block;
+    }
+
+    body.theme-private .private-mode-home-icon {
+      display: none;
+    }
+
+    .mode-btn[data-mode="private"].active .private-mode-avatar {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2px var(--theme-primary-light);
+    }
+
     /* 進捗サマリーカード */
     .progress-card {
       background: rgba(255, 255, 255, 0.15);
@@ -688,6 +769,96 @@
       border: 1px dashed var(--border-color);
     }
 
+    /* プライベート用：空っぽ状態の案内キャラクター（案3） */
+    .empty-state-private {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px 14px;
+      background: var(--theme-primary-soft);
+      border: 1px dashed var(--theme-accent);
+      color: var(--text-sub);
+    }
+
+    .empty-state-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: 50% 18%;
+      border: 2px solid var(--theme-primary);
+      box-shadow: var(--shadow-sm);
+      background: #ffffff;
+    }
+
+    /* プライベート用：ご褒美ポップアップ（案4） */
+    .reward-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 150;
+      padding: 18px;
+    }
+
+    .reward-popup-backdrop.open {
+      display: flex;
+    }
+
+    .reward-popup-card {
+      background: #ffffff;
+      border: 2px solid var(--theme-accent);
+      border-radius: 22px;
+      padding: 22px 20px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.22s ease-out;
+    }
+
+    .reward-popup-avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: 50% 18%;
+      border: 3px solid var(--theme-primary);
+      box-shadow: var(--shadow-md);
+      margin: 0 auto 12px;
+      display: block;
+      background: #ffffff;
+    }
+
+    .reward-popup-badge {
+      display: inline-block;
+      background: var(--theme-primary-light);
+      color: var(--theme-primary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .reward-popup-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .reward-popup-message {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
     /* =========================================
        下部固定ナビゲーション＆FAB（追加ボタン）
        ========================================= */
@@ -986,6 +1157,17 @@
   <!-- トーストメッセージ -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- プライベート用：完了・リセット時のご褒美ポップアップ（案4） -->
+  <div id="rewardPopup" class="reward-popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="rewardPopupTitle">
+    <div class="reward-popup-card">
+      <img id="rewardPopupAvatar" class="reward-popup-avatar" alt="プライベート秘書アイコン">
+      <div class="reward-popup-badge">PRIVATE SECRETARY</div>
+      <h3 id="rewardPopupTitle" class="reward-popup-title">おつかれさまです！</h3>
+      <p id="rewardPopupMessage" class="reward-popup-message"></p>
+      <button type="button" class="btn-block btn-primary" id="closeRewardPopupBtn" style="width: 100%;">ありがとうございます</button>
+    </div>
+  </div>
+
   <div class="app-container">
     <!-- ヘッダー＆モード切替 -->
     <header class="app-header">
@@ -1019,11 +1201,21 @@
           仕事用
         </button>
         <button type="button" class="mode-btn" id="modePrivateBtn" data-mode="private" role="tab" aria-selected="false">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <img id="privateModeTabAvatar" class="private-mode-avatar" alt="">
+          <svg class="private-mode-home-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
           </svg>
           プライベート用
         </button>
+      </div>
+
+      <!-- プライベート用：秘書アバター＆一言コメント枠（案1） -->
+      <div id="secretaryBanner" class="secretary-banner" aria-live="polite">
+        <img id="secretaryHeaderAvatar" class="secretary-avatar" alt="プライベート秘書">
+        <div class="secretary-bubble">
+          <div class="secretary-name">プライベート秘書</div>
+          <div id="secretaryCommentText" class="secretary-message">おはようございます。今日のプライベート予定を確認しましょう。</div>
+        </div>
       </div>
 
       <!-- 本日の進捗サマリー -->
@@ -1303,6 +1495,102 @@
 
       const STORAGE_KEY = 'daily_planner_dual_v1';
 
+      // プライベート用限定：バストアップ秘書イラストSVG（単一HTML完結・高精細ベクター再現）
+      const PRIVATE_SECRETARY_ICON_SRC = (function () {
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+            <defs>
+              <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f0fdfa"/>
+                <stop offset="55%" stop-color="#ccfbf1"/>
+                <stop offset="100%" stop-color="#99f6e4"/>
+              </linearGradient>
+              <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f8dca0"/>
+                <stop offset="65%" stop-color="#e7ba6a"/>
+                <stop offset="100%" stop-color="#cf9b48"/>
+              </linearGradient>
+              <linearGradient id="suitGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#475569"/>
+                <stop offset="100%" stop-color="#1e293b"/>
+              </linearGradient>
+              <radialGradient id="bellGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="55%" stop-color="#eab308"/>
+                <stop offset="100%" stop-color="#a16207"/>
+              </radialGradient>
+            </defs>
+
+            <rect width="240" height="240" fill="url(#bgGrad)"/>
+            <circle cx="195" cy="48" r="34" fill="#ffffff" opacity="0.45"/>
+            <circle cx="42" cy="196" r="44" fill="#5eead4" opacity="0.25"/>
+
+            <!-- 猫耳（左右） -->
+            <path d="M58 88 L46 28 L102 60 Z" fill="url(#hairGrad)" stroke="#785224" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M63 79 L55 40 L92 62 Z" fill="#fbcfe8" opacity="0.85"/>
+            <path d="M182 88 L194 28 L138 60 Z" fill="url(#hairGrad)" stroke="#785224" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M177 79 L185 40 L148 62 Z" fill="#fbcfe8" opacity="0.85"/>
+
+            <!-- 後ろ髪 -->
+            <path d="M52 104 C44 145, 48 185, 62 215 L178 215 C192 185, 196 145, 188 104 C182 64, 154 46, 120 46 C86 46, 58 64, 52 104 Z" fill="url(#hairGrad)" stroke="#785224" stroke-width="3"/>
+
+            <!-- バストアップ：スーツ＆ブラウス -->
+            <path d="M36 240 C42 188, 72 166, 120 166 C168 166, 198 188, 204 240 Z" fill="url(#suitGrad)" stroke="#0f172a" stroke-width="3"/>
+            <!-- 白いブラウス胸元 -->
+            <path d="M88 168 L120 226 L152 168 L138 158 L120 176 L102 158 Z" fill="#ffffff" stroke="#334155" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- ジャケットのラペル -->
+            <path d="M88 168 L114 218 L92 240 L54 240 Z" fill="#334155" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M152 168 L126 218 L148 240 L186 240 Z" fill="#334155" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+
+            <!-- 首・チョーカー＆鈴 -->
+            <rect x="106" y="138" width="28" height="32" rx="10" fill="#fde6d8" stroke="#7c4d2b" stroke-width="2.5"/>
+            <path d="M98 162 Q120 172 142 162" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="120" cy="171" r="9.5" fill="url(#bellGrad)" stroke="#78350f" stroke-width="2.2"/>
+            <line x1="112" y1="171" x2="128" y2="171" stroke="#78350f" stroke-width="1.8"/>
+            <circle cx="120" cy="175" r="2.2" fill="#78350f"/>
+
+            <!-- 顔 -->
+            <path d="M68 96 C68 62, 92 48, 120 48 C148 48, 172 62, 172 96 C172 128, 150 148, 120 148 C90 148, 68 128, 68 96 Z" fill="#fde6d8" stroke="#7c4d2b" stroke-width="2.8"/>
+
+            <!-- ほっぺの赤み -->
+            <ellipse cx="86" cy="116" rx="10" ry="5.5" fill="#fda4af" opacity="0.55"/>
+            <ellipse cx="154" cy="116" rx="10" ry="5.5" fill="#fda4af" opacity="0.55"/>
+
+            <!-- 瞳（ゴールド／アンバー系） -->
+            <ellipse cx="94" cy="102" rx="10.5" ry="12" fill="#92400e"/>
+            <ellipse cx="94" cy="102" rx="8" ry="9.5" fill="#d97706"/>
+            <circle cx="94" cy="102" r="4.5" fill="#451a03"/>
+            <circle cx="90.5" cy="97.5" r="3.2" fill="#ffffff"/>
+            <circle cx="97.5" cy="105.5" r="1.5" fill="#fef3c7"/>
+            <path d="M81 93 Q94 87 106 94" fill="none" stroke="#451a03" stroke-width="3.2" stroke-linecap="round"/>
+
+            <ellipse cx="146" cy="102" rx="10.5" ry="12" fill="#92400e"/>
+            <ellipse cx="146" cy="102" rx="8" ry="9.5" fill="#d97706"/>
+            <circle cx="146" cy="102" r="4.5" fill="#451a03"/>
+            <circle cx="142.5" cy="97.5" r="3.2" fill="#ffffff"/>
+            <circle cx="149.5" cy="105.5" r="1.5" fill="#fef3c7"/>
+            <path d="M134 94 Q146 87 159 93" fill="none" stroke="#451a03" stroke-width="3.2" stroke-linecap="round"/>
+
+            <!-- 眉・鼻・微笑み -->
+            <path d="M82 82 Q94 78 105 82" fill="none" stroke="#855827" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M135 82 Q146 78 158 82" fill="none" stroke="#855827" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M120 110 L118 117 L122 118" fill="none" stroke="#b47b56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M111 126 Q120 133 129 126" fill="none" stroke="#9f5848" stroke-width="2.6" stroke-linecap="round"/>
+
+            <!-- 眼鏡 -->
+            <circle cx="94" cy="102" r="17" fill="none" stroke="#b48a3c" stroke-width="2.4"/>
+            <circle cx="146" cy="102" r="17" fill="none" stroke="#b48a3c" stroke-width="2.4"/>
+            <path d="M111 101 Q120 98 129 101" fill="none" stroke="#b48a3c" stroke-width="2.4"/>
+            <line x1="69" y1="99" x2="77" y2="101" stroke="#b48a3c" stroke-width="2.2"/>
+            <line x1="163" y1="101" x2="171" y2="99" stroke="#b48a3c" stroke-width="2.2"/>
+
+            <!-- 前髪 -->
+            <path d="M68 96 C70 60, 94 46, 120 46 C146 46, 170 60, 172 96 L162 114 L151 86 L138 118 L125 84 L112 120 L98 84 L84 116 L75 88 Z" fill="url(#hairGrad)" stroke="#785224" stroke-width="2.6" stroke-linejoin="round"/>
+          </svg>
+        `.trim();
+        return 'data:image/svg+xml,' + encodeURIComponent(svg);
+      })();
+
       // モードごとのよく使う単発予定プリセット
       const PRESETS = {
         work: [
@@ -1420,10 +1708,19 @@
       // DOM要素キャッシュ
       const els = {
         toast: document.getElementById('toast'),
+        rewardPopup: document.getElementById('rewardPopup'),
+        rewardPopupAvatar: document.getElementById('rewardPopupAvatar'),
+        rewardPopupTitle: document.getElementById('rewardPopupTitle'),
+        rewardPopupMessage: document.getElementById('rewardPopupMessage'),
+        closeRewardPopupBtn: document.getElementById('closeRewardPopupBtn'),
         currentDateText: document.getElementById('currentDateText'),
         currentTimeText: document.getElementById('currentTimeText'),
         modeWorkBtn: document.getElementById('modeWorkBtn'),
         modePrivateBtn: document.getElementById('modePrivateBtn'),
+        privateModeTabAvatar: document.getElementById('privateModeTabAvatar'),
+        secretaryBanner: document.getElementById('secretaryBanner'),
+        secretaryHeaderAvatar: document.getElementById('secretaryHeaderAvatar'),
+        secretaryCommentText: document.getElementById('secretaryCommentText'),
         progressModeLabel: document.getElementById('progressModeLabel'),
         progressStatsText: document.getElementById('progressStatsText'),
         progressBarFill: document.getElementById('progressBarFill'),
@@ -1467,6 +1764,45 @@
         routineNameInput: document.getElementById('routineNameInput'),
         routineEditorItemsContainer: document.getElementById('routineEditorItemsContainer')
       };
+
+      // プライベート用イラスト画像を各要素にセット
+      function initPrivateSecretaryAssets() {
+        els.privateModeTabAvatar.src = PRIVATE_SECRETARY_ICON_SRC;
+        els.secretaryHeaderAvatar.src = PRIVATE_SECRETARY_ICON_SRC;
+        els.rewardPopupAvatar.src = PRIVATE_SECRETARY_ICON_SRC;
+      }
+
+      // プライベート用：時間帯と達成率に応じた秘書の一言コメント（案1）
+      function updateSecretaryBanner(percent, totalItems) {
+        if (state.currentMode !== 'private') return;
+
+        const hour = new Date().getHours();
+        let comment = '';
+
+        if (totalItems > 0 && percent === 100) {
+          comment = '本日のプライベート項目はすべて完了です！ゆっくりお休みくださいね。';
+        } else if (hour >= 5 && hour < 12) {
+          comment = 'おはようございます。今日のプライベート予定を確認しましょう。';
+        } else if (hour >= 12 && hour < 17) {
+          comment = 'こんにちは。午後の時間もご自身のペースで進めていきましょう。';
+        } else {
+          comment = 'お疲れさまです。夜の時間も無理なく心地よくお過ごしください。';
+        }
+
+        els.secretaryCommentText.textContent = comment;
+      }
+
+      // プライベート用：完了・リセット時のご褒美ポップアップ（案4）
+      function openRewardPopup(title, message) {
+        if (state.currentMode !== 'private') return;
+        els.rewardPopupTitle.textContent = title;
+        els.rewardPopupMessage.textContent = message;
+        els.rewardPopup.classList.add('open');
+      }
+
+      function closeRewardPopup() {
+        els.rewardPopup.classList.remove('open');
+      }
 
       // =========================================
       // データ保存・読み込み（既存データとの互換維持）
@@ -1571,6 +1907,9 @@
         els.progressStatsText.textContent = `${doneItems} / ${totalItems} 完了 (${percent}%)`;
         els.progressBarFill.style.width = `${percent}%`;
 
+        // プライベート用：秘書バナー更新
+        updateSecretaryBanner(percent, totalItems);
+
         renderSchedules(modeData.schedules);
         renderTodos(modeData.todos);
       }
@@ -1584,11 +1923,20 @@
         els.scheduleCountBadge.textContent = `${sorted.length}件`;
 
         if (sorted.length === 0) {
-          els.scheduleListContainer.innerHTML = `
-            <div class="empty-state">
-              まだ予定が登録されていません。<br>右上の「+ 予定追加」またはToDoから登録できます。
-            </div>
-          `;
+          if (state.currentMode === 'private') {
+            els.scheduleListContainer.innerHTML = `
+              <div class="empty-state empty-state-private">
+                <img src="${PRIVATE_SECRETARY_ICON_SRC}" class="empty-state-avatar" alt="プライベート秘書">
+                <div>現在のプライベート予定はありません。<br>「+ 予定追加」や「定型文」から登録できますよ。</div>
+              </div>
+            `;
+          } else {
+            els.scheduleListContainer.innerHTML = `
+              <div class="empty-state">
+                まだ予定が登録されていません。<br>右上の「+ 予定追加」またはToDoから登録できます。
+              </div>
+            `;
+          }
           return;
         }
 
@@ -1668,11 +2016,20 @@
         els.todoCountBadge.textContent = `残り ${activeTodos.length}`;
 
         if (activeTodos.length === 0) {
-          els.todoActiveList.innerHTML = `
-            <div class="empty-state">
-              未完了のタスクはありません！
-            </div>
-          `;
+          if (state.currentMode === 'private') {
+            els.todoActiveList.innerHTML = `
+              <div class="empty-state empty-state-private">
+                <img src="${PRIVATE_SECRETARY_ICON_SRC}" class="empty-state-avatar" alt="プライベート秘書">
+                <div>未完了のプライベートToDoはありません！<br>ゆっくり寛ぐ時間を楽しんでくださいね。</div>
+              </div>
+            `;
+          } else {
+            els.todoActiveList.innerHTML = `
+              <div class="empty-state">
+                未完了のタスクはありません！
+              </div>
+            `;
+          }
         } else {
           els.todoActiveList.innerHTML = activeTodos.map(item => `
             <div class="todo-item" data-id="${item.id}">
@@ -1795,9 +2152,29 @@
         els.scheduleModal.classList.remove('open');
       }
 
+      // プライベート用：全項目達成チェック（案4）
+      function checkPrivateAllCompletedReward() {
+        if (state.currentMode !== 'private') return;
+        const modeData = state.private;
+        const total = modeData.todos.length + modeData.schedules.length;
+        const done = modeData.todos.filter(t => t.done).length + modeData.schedules.filter(s => s.done).length;
+        if (total > 0 && done === total) {
+          openRewardPopup(
+            'すべて完了おめでとうございます！',
+            '予定もToDoもバッチリ達成されましたね。ご自身の好きな時間を楽しんでください。'
+          );
+        }
+      }
+
       // =========================================
       // イベントリスナー登録
       // =========================================
+
+      // ご褒美ポップアップ閉じる操作
+      els.closeRewardPopupBtn.addEventListener('click', closeRewardPopup);
+      els.rewardPopup.addEventListener('click', (e) => {
+        if (e.target === els.rewardPopup) closeRewardPopup();
+      });
 
       // 1. モード切り替え（仕事用 / プライベート用）
       [els.modeWorkBtn, els.modePrivateBtn].forEach(btn => {
@@ -1901,9 +2278,13 @@
         if (action === 'toggle-sched') {
           const item = modeData.schedules.find(s => s.id === id);
           if (item) {
+            const wasDone = item.done;
             item.done = !item.done;
             saveState();
             renderAll();
+            if (!wasDone && item.done) {
+              checkPrivateAllCompletedReward();
+            }
           }
         } else if (action === 'edit-sched') {
           const item = modeData.schedules.find(s => s.id === id);
@@ -1954,9 +2335,13 @@
         if (action === 'toggle-todo') {
           const item = modeData.todos.find(t => t.id === id);
           if (item) {
+            const wasDone = item.done;
             item.done = !item.done;
             saveState();
             renderAll();
+            if (!wasDone && item.done) {
+              checkPrivateAllCompletedReward();
+            }
           }
         } else if (action === 'delete-todo') {
           modeData.todos = modeData.todos.filter(t => t.id !== id);
@@ -1998,6 +2383,9 @@
         renderAll();
         closeResetModal();
         showToast('完了済みの項目を削除しました');
+        if (state.currentMode === 'private') {
+          openRewardPopup('整理完了しました！', '完了済みの項目をすっきり整理しましたね。新しい予定もいつでもどうぞ。');
+        }
       });
 
       document.getElementById('uncheckAllBtn').addEventListener('click', () => {
@@ -2008,6 +2396,9 @@
         renderAll();
         closeResetModal();
         showToast('すべての完了チェックを外しました');
+        if (state.currentMode === 'private') {
+          openRewardPopup('リセット完了です！', 'チェックをすべて外して準備万端ですね。今日も良い一日になりますように。');
+        }
       });
 
       document.getElementById('clearAllModeDataBtn').addEventListener('click', () => {
@@ -2018,6 +2409,9 @@
         renderAll();
         closeResetModal();
         showToast('すべて空にしました');
+        if (state.currentMode === 'private') {
+          openRewardPopup('リセット完了です！', 'プライベートデータを空にしました。まっさらな状態からスタートしましょう。');
+        }
       });
 
       // 7. バックアップ・復元モーダル操作
@@ -2380,6 +2774,7 @@
       // =========================================
       // 初期化実行
       // =========================================
+      initPrivateSecretaryAssets();
       updateClock();
       renderAll();
 
