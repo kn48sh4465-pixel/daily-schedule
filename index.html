@@ -248,8 +248,8 @@
     }
 
     .secretary-avatar {
-      width: 52px;
-      height: 52px;
+      width: 91px;
+      height: 91px;
       border-radius: 50%;
       object-fit: cover;
       object-position: 50% 18%;
@@ -288,8 +288,8 @@
     /* プライベート用：モード切り替えボタンのミニ丸アイコン（案2） */
     .private-mode-avatar {
       display: none;
-      width: 22px;
-      height: 22px;
+      width: 38.5px;
+      height: 38.5px;
       border-radius: 50%;
       object-fit: cover;
       object-position: 50% 18%;
@@ -783,8 +783,8 @@
     }
 
     .empty-state-avatar {
-      width: 64px;
-      height: 64px;
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
       object-fit: cover;
       object-position: 50% 18%;
@@ -822,8 +822,8 @@
     }
 
     .reward-popup-avatar {
-      width: 92px;
-      height: 92px;
+      width: 161px;
+      height: 161px;
       border-radius: 50%;
       object-fit: cover;
       object-position: 50% 18%;
@@ -1164,7 +1164,7 @@
       <div class="reward-popup-badge">PRIVATE SECRETARY</div>
       <h3 id="rewardPopupTitle" class="reward-popup-title">おつかれさまです！</h3>
       <p id="rewardPopupMessage" class="reward-popup-message"></p>
-      <button type="button" class="btn-block btn-primary" id="closeRewardPopupBtn" style="width: 100%;">ありがとうございます</button>
+      <button type="button" class="btn-block btn-primary" id="closeRewardPopupBtn" style="width: 100%;">了解にゃ！</button>
     </div>
   </div>
 
@@ -1214,7 +1214,7 @@
         <img id="secretaryHeaderAvatar" class="secretary-avatar" alt="プライベート秘書">
         <div class="secretary-bubble">
           <div class="secretary-name">プライベート秘書</div>
-          <div id="secretaryCommentText" class="secretary-message">おはようございます。今日のプライベート予定を確認しましょう。</div>
+          <div id="secretaryCommentText" class="secretary-message">おはようにゃ！今日のプライベート予定をチェックしようかにゃ。</div>
         </div>
       </div>
 
@@ -1686,13 +1686,13 @@
         let comment = '';
 
         if (totalItems > 0 && percent === 100) {
-          comment = '本日のプライベート項目はすべて完了です！ゆっくりお休みくださいね。';
+          comment = '今日のプライベート予定は全部クリアだにゃ！ゆっくり休んでにゃ〜。';
         } else if (hour >= 5 && hour < 12) {
-          comment = 'おはようございます。今日のプライベート予定を確認しましょう。';
+          comment = 'おはようにゃ！今日のプライベート予定をチェックしようかにゃ。';
         } else if (hour >= 12 && hour < 17) {
-          comment = 'こんにちは。午後の時間もご自身のペースで進めていきましょう。';
+          comment = 'こんちはにゃ！午後もマイペースに進めていこうにゃ。';
         } else {
-          comment = 'お疲れさまです。夜の時間も無理なく心地よくお過ごしください。';
+          comment = 'おつかれにゃ！夜も無理せずまったり過ごそうにゃ。';
         }
 
         els.secretaryCommentText.textContent = comment;
@@ -1833,7 +1833,7 @@
             els.scheduleListContainer.innerHTML = `
               <div class="empty-state empty-state-private">
                 <img src="${PRIVATE_SECRETARY_ICON_SRC}" class="empty-state-avatar" alt="プライベート秘書">
-                <div>現在のプライベート予定はありません。<br>「+ 予定追加」や「定型文」から登録できますよ。</div>
+                <div>今のところプライベート予定はないにゃ。<br>「+ 予定追加」や「定型文」からサッと入れられるにゃ。</div>
               </div>
             `;
           } else {
@@ -1926,7 +1926,7 @@
             els.todoActiveList.innerHTML = `
               <div class="empty-state empty-state-private">
                 <img src="${PRIVATE_SECRETARY_ICON_SRC}" class="empty-state-avatar" alt="プライベート秘書">
-                <div>未完了のプライベートToDoはありません！<br>ゆっくり寛ぐ時間を楽しんでくださいね。</div>
+                <div>残ってるプライベートToDoはないにゃ！<br>のんびり自分の時間を楽しんでにゃ〜。</div>
               </div>
             `;
           } else {
@@ -2066,8 +2066,8 @@
         const done = modeData.todos.filter(t => t.done).length + modeData.schedules.filter(s => s.done).length;
         if (total > 0 && done === total) {
           openRewardPopup(
-            'すべて完了おめでとうございます！',
-            '予定もToDoもバッチリ達成されましたね。ご自身の好きな時間を楽しんでください。'
+            '全部クリアおめでとにゃ！',
+            '予定もToDoもバッチリ達成だにゃ！あとは好きなことしてのんびりしてにゃ〜。'
           );
         }
       }
@@ -2290,7 +2290,7 @@
         closeResetModal();
         showToast('完了済みの項目を削除しました');
         if (state.currentMode === 'private') {
-          openRewardPopup('整理完了しました！', '完了済みの項目をすっきり整理しましたね。新しい予定もいつでもどうぞ。');
+          openRewardPopup('スッキリ整理完了だにゃ！', '終わったやつをキレイに片付けたにゃ。新しい予定もいつでもどうぞにゃ！');
         }
       });
 
@@ -2303,7 +2303,7 @@
         closeResetModal();
         showToast('すべての完了チェックを外しました');
         if (state.currentMode === 'private') {
-          openRewardPopup('リセット完了です！', 'チェックをすべて外して準備万端ですね。今日も良い一日になりますように。');
+          openRewardPopup('リセット完了だにゃ！', 'チェックを全部外して準備バッチリだにゃ。今日もいい一日にしようにゃ！');
         }
       });
 
@@ -2316,7 +2316,7 @@
         closeResetModal();
         showToast('すべて空にしました');
         if (state.currentMode === 'private') {
-          openRewardPopup('リセット完了です！', 'プライベートデータを空にしました。まっさらな状態からスタートしましょう。');
+          openRewardPopup('まっさらにリセットしたにゃ！', 'プライベートデータを全部空にしたにゃ。新しいスタートを切ろうにゃ！');
         }
       });
 
