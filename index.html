@@ -1503,7 +1503,6 @@
       <div id="secretaryBanner" class="secretary-banner" aria-live="polite">
         <img id="secretaryHeaderAvatar" class="secretary-avatar" alt="プライベート秘書">
         <div class="secretary-bubble">
-          <div class="secretary-name">プライベート秘書</div>
           <div id="secretaryCommentText" class="secretary-message">おはようにゃ！今日のプライベート予定をチェックしようかにゃ。</div>
         </div>
       </div>
@@ -1882,6 +1881,8 @@
       const STORAGE_KEY = 'daily_planner_dual_v1';
 
       const PRIVATE_SECRETARY_ICON_SRC = 'hisyo.JPG';
+      const PRIVATE_HAPPY_ICON_SRC = 'happy.JPG';
+      const PRIVATE_CLEAR_ICON_SRC = 'clear.JPG';
       const GOAL_CROWN_ICON_SRC = 'jamp.JPG';
       const GOAL_CRY_ICON_SRC = 'llose.JPG';
       const GOAL_MAX_PER_PERIOD = 5;
@@ -2158,8 +2159,8 @@
 
       // プライベート用イラスト画像を各要素にセット
       function initPrivateSecretaryAssets() {
-        els.privateModeTabAvatar.src = PRIVATE_SECRETARY_ICON_SRC;
-        els.secretaryHeaderAvatar.src = PRIVATE_SECRETARY_ICON_SRC;
+        els.privateModeTabAvatar.src = PRIVATE_HAPPY_ICON_SRC;
+        els.secretaryHeaderAvatar.src = PRIVATE_HAPPY_ICON_SRC;
         els.rewardPopupAvatar.src = PRIVATE_SECRETARY_ICON_SRC;
       }
 
@@ -2171,12 +2172,16 @@
         let comment = '';
 
         if (totalItems > 0 && percent === 100) {
+          els.secretaryHeaderAvatar.src = PRIVATE_CLEAR_ICON_SRC;
           comment = '今日のプライベート予定は全部クリアだにゃ！ゆっくり休んでにゃ〜。';
         } else if (hour >= 5 && hour < 12) {
+          els.secretaryHeaderAvatar.src = PRIVATE_HAPPY_ICON_SRC;
           comment = 'おはようにゃ！今日のプライベート予定をチェックしようかにゃ。';
         } else if (hour >= 12 && hour < 17) {
+          els.secretaryHeaderAvatar.src = PRIVATE_HAPPY_ICON_SRC;
           comment = 'こんちはにゃ！午後もマイペースに進めていこうにゃ。';
         } else {
+          els.secretaryHeaderAvatar.src = PRIVATE_HAPPY_ICON_SRC;
           comment = 'おつかれにゃ！夜も無理せずまったり過ごそうにゃ。';
         }
 
