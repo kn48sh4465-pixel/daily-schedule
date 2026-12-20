@@ -897,43 +897,123 @@
       color: var(--text-sub);
     }
 
-    .goal-cards-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .goal-period-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 12px;
     }
 
-    .goal-slot-card {
+    .goal-period-tab {
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: center;
+    }
+
+    .goal-period-tab.active {
+      background: var(--theme-primary);
+      color: #ffffff;
+    }
+
+    .goal-add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       background: var(--bg-subtle);
       border: 1px solid var(--border-color);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      margin-bottom: 12px;
     }
 
-    .goal-slot-card.status-achieved {
+    .goal-add-row {
+      display: grid;
+      grid-template-columns: 1fr 145px auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 540px) {
+      .goal-add-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .goal-bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .goal-bullet-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .goal-bullet-item.status-achieved {
       border-color: #eab308;
       background: #fefce8;
     }
 
-    .goal-slot-card.status-missed {
+    .goal-bullet-item.status-missed {
       border-color: #fb7185;
       background: #fff1f2;
     }
 
-    .goal-slot-top {
+    .goal-bullet-top {
       display: flex;
+      align-items: flex-start;
       justify-content: space-between;
-      align-items: center;
       gap: 8px;
     }
 
-    .goal-period-label {
-      font-size: 14px;
+    .goal-bullet-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .goal-bullet-dot {
       font-weight: 700;
       color: var(--theme-primary);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .goal-bullet-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .goal-bullet-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .goal-bullet-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .goal-judge-group {
@@ -973,31 +1053,6 @@
       border-color: #f43f5e;
       background: #ffe4e6;
       color: #9f1239;
-    }
-
-    .goal-inputs-grid {
-      display: grid;
-      grid-template-columns: 1fr 145px;
-      gap: 8px;
-    }
-
-    @media (max-width: 520px) {
-      .goal-inputs-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .goal-slot-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .goal-status-text {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-sub);
     }
 
     .goal-history-list {
@@ -1544,7 +1599,7 @@
           </h2>
         </div>
 
-        <!-- 月間カレンダー -->
+        <!-- 月間カレンダー（月曜始まり・日曜終わり） -->
         <div class="goal-cal-nav">
           <button type="button" class="chip-btn" id="goalPrevMonthBtn">＜ 前月</button>
           <div id="goalCalMonthLabel" class="goal-cal-month-label">2026年12月</div>
@@ -1552,18 +1607,36 @@
         </div>
 
         <div class="goal-cal-weekdays">
-          <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
+          <div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div><div>日</div>
         </div>
         <div id="goalCalendarGrid" class="goal-cal-grid"></div>
         <div id="goalCalendarDetail" class="goal-cal-detail">
           カレンダーの日付をタップすると、その日の目標期限や判定履歴を確認できます。
         </div>
 
-        <!-- 現在の3枠（1週間・1ヶ月・1年） -->
-        <div style="margin-top: 16px; margin-bottom: 10px; font-size: 15px; font-weight: 700; color: var(--text-main);">
-          現在の目標（1週間・1ヶ月・1年）
+        <!-- 期間タブ（1週間・1ヶ月・1年）＆各上限5個の箇条書き目標 -->
+        <div style="margin-top: 16px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+          <div style="font-size: 15px; font-weight: 700; color: var(--text-main);">
+            目標リスト（各期間 最大5個）
+          </div>
+          <span id="goalPeriodCountBadge" class="section-badge">0 / 5</span>
         </div>
-        <div id="goalSlotsContainer" class="goal-cards-list"></div>
+
+        <div class="goal-period-tabs" role="tablist" aria-label="目標の期間">
+          <button type="button" class="goal-period-tab active" data-goal-period-tab="week">1週間（月〜日）</button>
+          <button type="button" class="goal-period-tab" data-goal-period-tab="month">1ヶ月</button>
+          <button type="button" class="goal-period-tab" data-goal-period-tab="year">1年</button>
+        </div>
+
+        <form id="goalAddForm" class="goal-add-form">
+          <div class="goal-add-row">
+            <input type="text" id="goalTitleInput" class="text-input" placeholder="新しい目標を箇条書きで追加..." maxlength="80" required>
+            <input type="date" id="goalDueInput" class="text-input" aria-label="目標の期限日">
+            <button type="submit" class="add-todo-submit" id="goalAddSubmitBtn">+ 追加</button>
+          </div>
+        </form>
+
+        <ul id="goalBulletList" class="goal-bullet-list"></ul>
 
         <!-- 過去の目標履歴（折りたたみ） -->
         <div id="goalHistoryWrapper" style="margin-top: 16px;">
@@ -1764,6 +1837,39 @@
     </div>
   </div>
 
+  <!-- モーダル5：プライベート目標の編集 -->
+  <div id="goalEditModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="goalEditModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="goalEditModalTitle" class="modal-title">目標を編集</h3>
+        <button type="button" class="mini-icon-btn" id="closeGoalEditModalBtn" aria-label="閉じる">✕</button>
+      </div>
+      <form id="goalEditForm">
+        <input type="hidden" id="editGoalId">
+        <div class="form-group">
+          <label class="form-label" for="editGoalPeriodSelect">期間</label>
+          <select id="editGoalPeriodSelect" class="text-input" style="width: 100%;">
+            <option value="week">1週間（月曜スタート〜日曜エンド）</option>
+            <option value="month">1ヶ月</option>
+            <option value="year">1年</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editGoalTitleInput">目標内容</label>
+          <input type="text" id="editGoalTitleInput" class="text-input" style="width: 100%;" required maxlength="80">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editGoalDueInput">期限日</label>
+          <input type="date" id="editGoalDueInput" class="text-input" style="width: 100%;">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-block btn-secondary" id="cancelGoalEditModalBtn">キャンセル</button>
+          <button type="submit" class="btn-block btn-primary">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     /**
      * 1日のタイムスケジュール＆ToDoリスト（仕事用 / プライベート用）
@@ -1778,6 +1884,13 @@
       const PRIVATE_SECRETARY_ICON_SRC = 'hisyo.JPG';
       const GOAL_CROWN_ICON_SRC = 'jamp.JPG';
       const GOAL_CRY_ICON_SRC = 'llose.JPG';
+      const GOAL_MAX_PER_PERIOD = 5;
+
+      const GOAL_PERIOD_META = {
+        week: { label: '1週間の目標', shortLabel: '1週間' },
+        month: { label: '1ヶ月の目標', shortLabel: '1ヶ月' },
+        year: { label: '1年の目標', shortLabel: '1年' }
+      };
 
       // モードごとのよく使う単発予定プリセット
       const PRESETS = {
@@ -1854,26 +1967,60 @@
         };
       }
 
-      // プライベート専用：目標の初期データ（1週間・1ヶ月・1年）
-      function createDefaultPrivateGoals() {
+      // 月曜始まり〜日曜終わりの週範囲を取得
+      function getWeekRangeMonSun(baseDate = new Date()) {
+        const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+        const day = d.getDay(); // 0=日, 1=月...6=土
+        const diffToMon = day === 0 ? -6 : 1 - day;
+        const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMon);
+        const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+        const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        return { start: fmt(monday), end: fmt(sunday) };
+      }
+
+      function getDefaultDueDateForPeriod(period) {
         const now = new Date();
         const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6);
-        const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-        const yearEndDate = `${y}-12-31`;
+        if (period === 'week') {
+          return getWeekRangeMonSun(now).end;
+        }
+        if (period === 'month') {
+          const monthEnd = new Date(y, now.getMonth() + 1, 0);
+          return `${monthEnd.getFullYear()}-${String(monthEnd.getMonth() + 1).padStart(2, '0')}-${String(monthEnd.getDate()).padStart(2, '0')}`;
+        }
+        return `${y}-12-31`;
+      }
 
-        const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-
+      // プライベート専用：目標の初期データ（各期間5個まで対応の箇条書き配列）
+      function createDefaultPrivateGoals() {
         return {
-          slots: {
-            week: { period: 'week', label: '1週間の目標', title: '', dueDate: fmt(weekEnd), status: 'none' },
-            month: { period: 'month', label: '1ヶ月の目標', title: '', dueDate: fmt(monthEnd), status: 'none' },
-            year: { period: 'year', label: '1年の目標', title: '', dueDate: yearEndDate, status: 'none' }
-          },
+          items: [],
           history: []
         };
+      }
+
+      function normalizePrivateGoals(rawGoals) {
+        if (!rawGoals || typeof rawGoals !== 'object') {
+          return createDefaultPrivateGoals();
+        }
+        const items = Array.isArray(rawGoals.items) ? [...rawGoals.items] : [];
+        // 旧 slots 形式からの互換移行
+        if (items.length === 0 && rawGoals.slots && typeof rawGoals.slots === 'object') {
+          ['week', 'month', 'year'].forEach(period => {
+            const slot = rawGoals.slots[period];
+            if (slot && slot.title && String(slot.title).trim() !== '') {
+              items.push({
+                id: 'goal-migrated-' + period,
+                period,
+                title: String(slot.title).trim(),
+                dueDate: slot.dueDate || getDefaultDueDateForPeriod(period),
+                status: slot.status || 'none'
+              });
+            }
+          });
+        }
+        const history = Array.isArray(rawGoals.history) ? rawGoals.history : [];
+        return { items, history };
       }
 
       // 初期サンプルデータ（初回起動時のみ表示）
@@ -1916,6 +2063,7 @@
       let state = loadState();
       let selectedPriority = 'high';
       let selectedRoutineId = null;
+      let activeGoalPeriodTab = 'week';
 
       // プライベート目標カレンダー用状態
       const nowInit = new Date();
@@ -1962,11 +2110,23 @@
         goalCalMonthLabel: document.getElementById('goalCalMonthLabel'),
         goalCalendarGrid: document.getElementById('goalCalendarGrid'),
         goalCalendarDetail: document.getElementById('goalCalendarDetail'),
-        goalSlotsContainer: document.getElementById('goalSlotsContainer'),
+        goalPeriodCountBadge: document.getElementById('goalPeriodCountBadge'),
+        goalAddForm: document.getElementById('goalAddForm'),
+        goalTitleInput: document.getElementById('goalTitleInput'),
+        goalDueInput: document.getElementById('goalDueInput'),
+        goalAddSubmitBtn: document.getElementById('goalAddSubmitBtn'),
+        goalBulletList: document.getElementById('goalBulletList'),
         goalHistoryWrapper: document.getElementById('goalHistoryWrapper'),
         goalHistoryCountLabel: document.getElementById('goalHistoryCountLabel'),
         toggleGoalHistoryBtn: document.getElementById('toggleGoalHistoryBtn'),
         goalHistoryList: document.getElementById('goalHistoryList'),
+        // 目標編集モーダル
+        goalEditModal: document.getElementById('goalEditModal'),
+        goalEditForm: document.getElementById('goalEditForm'),
+        editGoalId: document.getElementById('editGoalId'),
+        editGoalPeriodSelect: document.getElementById('editGoalPeriodSelect'),
+        editGoalTitleInput: document.getElementById('editGoalTitleInput'),
+        editGoalDueInput: document.getElementById('editGoalDueInput'),
         // モーダル関連
         scheduleModal: document.getElementById('scheduleModal'),
         scheduleModalTitle: document.getElementById('scheduleModalTitle'),
@@ -2049,12 +2209,7 @@
           const defaults = createDefaultRoutines();
           if (!Array.isArray(parsed.work.routines)) parsed.work.routines = defaults.work;
           if (!Array.isArray(parsed.private.routines)) parsed.private.routines = defaults.private;
-          if (!parsed.private.goals || !parsed.private.goals.slots) {
-            parsed.private.goals = createDefaultPrivateGoals();
-          }
-          if (!Array.isArray(parsed.private.goals.history)) {
-            parsed.private.goals.history = [];
-          }
+          parsed.private.goals = normalizePrivateGoals(parsed.private.goals);
           if (typeof parsed.showGoalHistory !== 'boolean') {
             parsed.showGoalHistory = false;
           }
@@ -2177,50 +2332,79 @@
       // =========================================
       function renderPrivateGoalsAndCalendar() {
         const goals = state.private.goals;
-        const periodMeta = [
-          { key: 'week', label: '1週間の目標', placeholder: '例：散歩を5回する・部屋を片付ける' },
-          { key: 'month', label: '1ヶ月の目標', placeholder: '例：読書を2冊読み切る・自炊を増やす' },
-          { key: 'year', label: '1年の目標', placeholder: '例：健康維持・旅行に行く' }
-        ];
 
-        // 現在の3枠描画
-        els.goalSlotsContainer.innerHTML = periodMeta.map(meta => {
-          const slot = goals.slots[meta.key] || { period: meta.key, label: meta.label, title: '', dueDate: '', status: 'none' };
-          const statusClass = slot.status === 'achieved'
-            ? 'status-achieved'
-            : (slot.status === 'missed' ? 'status-missed' : '');
-          const statusText = slot.status === 'achieved'
-            ? '王冠達成中！'
-            : (slot.status === 'missed' ? '号泣未達中…' : '進行中');
+        // 期間タブ反映
+        document.querySelectorAll('[data-goal-period-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.goalPeriodTab === activeGoalPeriodTab);
+        });
 
-          return `
-            <div class="goal-slot-card ${statusClass}" data-goal-period="${meta.key}">
-              <div class="goal-slot-top">
-                <span class="goal-period-label">${meta.label}</span>
-                <div class="goal-judge-group">
-                  <button type="button" class="goal-judge-btn ${slot.status === 'achieved' ? 'active-achieved' : ''}" data-goal-action="judge" data-period="${meta.key}" data-status="achieved" title="王冠（達成）">
-                    <img src="${GOAL_CROWN_ICON_SRC}" alt="王冠（達成）">
-                    達成
-                  </button>
-                  <button type="button" class="goal-judge-btn ${slot.status === 'missed' ? 'active-missed' : ''}" data-goal-action="judge" data-period="${meta.key}" data-status="missed" title="号泣（未達）">
-                    <img src="${GOAL_CRY_ICON_SRC}" alt="号泣（未達）">
-                    未達
+        const periodItems = (goals.items || []).filter(g => g.period === activeGoalPeriodTab);
+        els.goalPeriodCountBadge.textContent = `${periodItems.length} / ${GOAL_MAX_PER_PERIOD}`;
+
+        // 期限入力のデフォルト値（未入力時のみ）
+        if (!els.goalDueInput.value) {
+          els.goalDueInput.value = getDefaultDueDateForPeriod(activeGoalPeriodTab);
+        }
+
+        // 上限到達時の入力制御表示
+        const isFull = periodItems.length >= GOAL_MAX_PER_PERIOD;
+        els.goalAddSubmitBtn.disabled = isFull;
+        els.goalAddSubmitBtn.style.opacity = isFull ? '0.5' : '1';
+        els.goalTitleInput.placeholder = isFull
+          ? `上限${GOAL_MAX_PER_PERIOD}件に達しました（履歴へ保存するか削除してください）`
+          : '新しい目標を箇条書きで追加...';
+
+        // 箇条書きリスト描画
+        if (periodItems.length === 0) {
+          els.goalBulletList.innerHTML = '<li class="empty-state">この期間の目標はまだありません。上のフォームから追加できます。</li>';
+        } else {
+          els.goalBulletList.innerHTML = periodItems.map(item => {
+            const statusClass = item.status === 'achieved'
+              ? 'status-achieved'
+              : (item.status === 'missed' ? 'status-missed' : '');
+            const statusText = item.status === 'achieved'
+              ? '王冠達成'
+              : (item.status === 'missed' ? '号泣未達' : '進行中');
+            const weekRangeNote = item.period === 'week' ? '（月〜日）' : '';
+
+            return `
+              <li class="goal-bullet-item ${statusClass}" data-goal-id="${item.id}">
+                <div class="goal-bullet-top">
+                  <div class="goal-bullet-main">
+                    <span class="goal-bullet-dot">・</span>
+                    <div>
+                      <div class="goal-bullet-title">${escapeHtml(item.title)}</div>
+                      <div class="goal-bullet-meta">期限: ${escapeHtml(item.dueDate || '未設定')}${weekRangeNote} ／ ${statusText}</div>
+                    </div>
+                  </div>
+                  <div style="display: flex; gap: 2px;">
+                    <button type="button" class="mini-icon-btn" data-goal-action="edit" data-goal-id="${item.id}" aria-label="編集" title="編集">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                      </svg>
+                    </button>
+                    <button type="button" class="mini-icon-btn" data-goal-action="delete" data-goal-id="${item.id}" aria-label="削除" title="削除">✕</button>
+                  </div>
+                </div>
+                <div class="goal-bullet-actions">
+                  <div class="goal-judge-group">
+                    <button type="button" class="goal-judge-btn ${item.status === 'achieved' ? 'active-achieved' : ''}" data-goal-action="judge" data-goal-id="${item.id}" data-status="achieved" title="王冠（達成）">
+                      <img src="${GOAL_CROWN_ICON_SRC}" alt="王冠（達成）">
+                      達成
+                    </button>
+                    <button type="button" class="goal-judge-btn ${item.status === 'missed' ? 'active-missed' : ''}" data-goal-action="judge" data-goal-id="${item.id}" data-status="missed" title="号泣（未達）">
+                      <img src="${GOAL_CRY_ICON_SRC}" alt="号泣（未達）">
+                      未達
+                    </button>
+                  </div>
+                  <button type="button" class="chip-btn" data-goal-action="archive" data-goal-id="${item.id}">
+                    履歴へ保存
                   </button>
                 </div>
-              </div>
-              <div class="goal-inputs-grid">
-                <input type="text" class="text-input goal-title-input" data-period="${meta.key}" value="${escapeHtml(slot.title || '')}" placeholder="${meta.placeholder}" maxlength="80">
-                <input type="date" class="text-input goal-date-input" data-period="${meta.key}" value="${escapeHtml(slot.dueDate || '')}" aria-label="${meta.label}の期限日">
-              </div>
-              <div class="goal-slot-footer">
-                <span class="goal-status-text">状態：${statusText}</span>
-                <button type="button" class="chip-btn" data-goal-action="archive" data-period="${meta.key}">
-                  履歴に保存して次へ
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
+              </li>
+            `;
+          }).join('');
+        }
 
         // 過去の目標履歴（折りたたみ）
         const history = goals.history || [];
@@ -2257,7 +2441,9 @@
 
       function renderGoalCalendar(goals) {
         els.goalCalMonthLabel.textContent = `${goalCalYear}年${goalCalMonth}月`;
-        const firstDayOfWeek = new Date(goalCalYear, goalCalMonth - 1, 1).getDay();
+        // 月曜始まり（0=月, 1=火, ..., 6=日）
+        const rawFirstDay = new Date(goalCalYear, goalCalMonth - 1, 1).getDay();
+        const firstDayOfWeek = rawFirstDay === 0 ? 6 : rawFirstDay - 1;
         const daysInMonth = new Date(goalCalYear, goalCalMonth, 0).getDate();
 
         const entriesByDate = {};
@@ -2267,12 +2453,13 @@
           entriesByDate[dateStr].push(item);
         };
 
-        Object.values(goals.slots || {}).forEach(slot => {
-          if (slot && slot.dueDate) {
-            addEntry(slot.dueDate, {
-              label: slot.label,
-              title: slot.title || '（未入力）',
-              status: slot.status || 'none',
+        (goals.items || []).forEach(item => {
+          if (item && item.dueDate) {
+            const meta = GOAL_PERIOD_META[item.period] || { label: '目標' };
+            addEntry(item.dueDate, {
+              label: meta.label,
+              title: item.title || '（未入力）',
+              status: item.status || 'none',
               isCurrent: true
             });
           }
@@ -2299,15 +2486,18 @@
           const items = entriesByDate[dateStr] || [];
           const isSelected = selectedGoalDateStr === dateStr;
 
-          const marksHtml = items.slice(0, 2).map(it => {
-            if (it.status === 'achieved') {
-              return `<img src="${GOAL_CROWN_ICON_SRC}" alt="王冠" class="goal-cal-mark-img">`;
+          let marksHtml = '';
+          if (items.length > 0) {
+            const hasMissed = items.some(it => it.status === 'missed');
+            const allAchieved = items.every(it => it.status === 'achieved');
+            if (hasMissed) {
+              marksHtml = `<img src="${GOAL_CRY_ICON_SRC}" alt="号泣" class="goal-cal-mark-img">`;
+            } else if (allAchieved) {
+              marksHtml = `<img src="${GOAL_CROWN_ICON_SRC}" alt="王冠" class="goal-cal-mark-img">`;
+            } else {
+              marksHtml = `<span class="goal-cal-dot">${items.length}件</span>`;
             }
-            if (it.status === 'missed') {
-              return `<img src="${GOAL_CRY_ICON_SRC}" alt="号泣" class="goal-cal-mark-img">`;
-            }
-            return `<span class="goal-cal-dot">目標</span>`;
-          }).join('');
+          }
 
           cells.push(`
             <button type="button" class="goal-cal-cell ${isSelected ? 'selected' : ''}" data-cal-date="${dateStr}">
@@ -2619,6 +2809,41 @@
       });
 
       // プライベート目標＆カレンダーのイベント登録
+      document.querySelectorAll('[data-goal-period-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeGoalPeriodTab = btn.dataset.goalPeriodTab;
+          els.goalDueInput.value = getDefaultDueDateForPeriod(activeGoalPeriodTab);
+          renderPrivateGoalsAndCalendar();
+        });
+      });
+
+      els.goalAddForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = els.goalTitleInput.value.trim();
+        if (!title) return;
+
+        const goals = state.private.goals;
+        const periodItems = (goals.items || []).filter(g => g.period === activeGoalPeriodTab);
+        if (periodItems.length >= GOAL_MAX_PER_PERIOD) {
+          showToast(`${GOAL_PERIOD_META[activeGoalPeriodTab].shortLabel}の目標は最大${GOAL_MAX_PER_PERIOD}個までです`);
+          return;
+        }
+
+        const dueDate = els.goalDueInput.value || getDefaultDueDateForPeriod(activeGoalPeriodTab);
+        goals.items.push({
+          id: generateId('goal'),
+          period: activeGoalPeriodTab,
+          title,
+          dueDate,
+          status: 'none'
+        });
+
+        els.goalTitleInput.value = '';
+        saveState();
+        renderPrivateGoalsAndCalendar();
+        showToast('目標を追加しました');
+      });
+
       els.goalPrevMonthBtn.addEventListener('click', () => {
         goalCalMonth--;
         if (goalCalMonth < 1) {
@@ -2645,74 +2870,98 @@
         renderPrivateGoalsAndCalendar();
       });
 
-      els.goalSlotsContainer.addEventListener('change', (e) => {
-        const input = e.target;
-        const period = input.dataset.period;
-        if (!period || !state.private.goals.slots[period]) return;
-        if (input.classList.contains('goal-title-input')) {
-          state.private.goals.slots[period].title = input.value.trim();
-        } else if (input.classList.contains('goal-date-input')) {
-          state.private.goals.slots[period].dueDate = input.value;
-        }
-        saveState();
-        renderGoalCalendar(state.private.goals);
-      });
-
-      els.goalSlotsContainer.addEventListener('click', (e) => {
+      els.goalBulletList.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-goal-action]');
         if (!btn) return;
         const action = btn.dataset.goalAction;
-        const period = btn.dataset.period;
+        const goalId = btn.dataset.goalId;
         const goals = state.private.goals;
-        const slot = goals.slots[period];
-        if (!slot) return;
+        const item = (goals.items || []).find(g => g.id === goalId);
+        if (!item) return;
 
-        // 入力中の最新値を反映
-        const card = btn.closest('.goal-slot-card');
-        if (card) {
-          const tInput = card.querySelector('.goal-title-input');
-          const dInput = card.querySelector('.goal-date-input');
-          if (tInput) slot.title = tInput.value.trim();
-          if (dInput) slot.dueDate = dInput.value;
-        }
+        const periodLabel = GOAL_PERIOD_META[item.period]?.label || '目標';
 
         if (action === 'judge') {
           const nextStatus = btn.dataset.status;
-          slot.status = slot.status === nextStatus ? 'none' : nextStatus;
+          item.status = item.status === nextStatus ? 'none' : nextStatus;
           saveState();
           renderPrivateGoalsAndCalendar();
-          if (slot.status === 'achieved') {
+          if (item.status === 'achieved') {
             openRewardPopup(
-              `${slot.label} 王冠達成にゃ！`,
-              `「${slot.title || '目標'}」クリアおめでとにゃ！すごいぞにゃ〜。`,
+              `${periodLabel} 王冠達成にゃ！`,
+              `「${item.title || '目標'}」クリアおめでとにゃ！すごいぞにゃ〜。`,
               GOAL_CROWN_ICON_SRC
             );
-          } else if (slot.status === 'missed') {
+          } else if (item.status === 'missed') {
             openRewardPopup(
-              `${slot.label} 悔しいにゃ…`,
-              `「${slot.title || '目標'}」はまた次があるにゃ！一緒にリベンジしようにゃ。`,
+              `${periodLabel} 悔しいにゃ…`,
+              `「${item.title || '目標'}」はまた次があるにゃ！一緒にリベンジしようにゃ。`,
               GOAL_CRY_ICON_SRC
             );
           }
+        } else if (action === 'edit') {
+          els.editGoalId.value = item.id;
+          els.editGoalPeriodSelect.value = item.period;
+          els.editGoalTitleInput.value = item.title;
+          els.editGoalDueInput.value = item.dueDate || '';
+          els.goalEditModal.classList.add('open');
+          setTimeout(() => els.editGoalTitleInput.focus(), 50);
+        } else if (action === 'delete') {
+          goals.items = goals.items.filter(g => g.id !== goalId);
+          saveState();
+          renderPrivateGoalsAndCalendar();
+          showToast('目標を削除しました');
         } else if (action === 'archive') {
           goals.history.unshift({
             id: generateId('goal-hist'),
-            period: slot.period,
-            label: slot.label,
-            title: slot.title || '（無題の目標）',
-            dueDate: slot.dueDate || '',
-            status: slot.status || 'none',
+            period: item.period,
+            label: periodLabel,
+            title: item.title || '（無題の目標）',
+            dueDate: item.dueDate || '',
+            status: item.status || 'none',
             archivedAt: new Date().toISOString().slice(0, 10)
           });
-          const defaults = createDefaultPrivateGoals();
-          goals.slots[period] = {
-            ...defaults.slots[period],
-            label: slot.label
-          };
+          goals.items = goals.items.filter(g => g.id !== goalId);
           saveState();
           renderPrivateGoalsAndCalendar();
-          showToast(`${slot.label}を履歴に保存して次へ進めました`);
+          showToast('目標を履歴に保存しました');
         }
+      });
+
+      function closeGoalEditModal() {
+        els.goalEditModal.classList.remove('open');
+      }
+      document.getElementById('closeGoalEditModalBtn').addEventListener('click', closeGoalEditModal);
+      document.getElementById('cancelGoalEditModalBtn').addEventListener('click', closeGoalEditModal);
+
+      els.goalEditForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const goalId = els.editGoalId.value;
+        const newPeriod = els.editGoalPeriodSelect.value;
+        const newTitle = els.editGoalTitleInput.value.trim();
+        const newDueDate = els.editGoalDueInput.value;
+        if (!newTitle) return;
+
+        const goals = state.private.goals;
+        const target = (goals.items || []).find(g => g.id === goalId);
+        if (!target) return;
+
+        if (target.period !== newPeriod) {
+          const destCount = goals.items.filter(g => g.period === newPeriod).length;
+          if (destCount >= GOAL_MAX_PER_PERIOD) {
+            showToast(`${GOAL_PERIOD_META[newPeriod].shortLabel}の目標は最大${GOAL_MAX_PER_PERIOD}個までです`);
+            return;
+          }
+          target.period = newPeriod;
+          activeGoalPeriodTab = newPeriod;
+        }
+
+        target.title = newTitle;
+        target.dueDate = newDueDate;
+        saveState();
+        renderPrivateGoalsAndCalendar();
+        closeGoalEditModal();
+        showToast('目標を更新しました');
       });
 
       els.toggleGoalHistoryBtn.addEventListener('click', () => {
@@ -2998,12 +3247,7 @@
           const defaults = createDefaultRoutines();
           if (!Array.isArray(parsed.work.routines)) parsed.work.routines = defaults.work;
           if (!Array.isArray(parsed.private.routines)) parsed.private.routines = defaults.private;
-          if (!parsed.private.goals || !parsed.private.goals.slots) {
-            parsed.private.goals = createDefaultPrivateGoals();
-          }
-          if (!Array.isArray(parsed.private.goals.history)) {
-            parsed.private.goals.history = [];
-          }
+          parsed.private.goals = normalizePrivateGoals(parsed.private.goals);
           if (typeof parsed.showGoalHistory !== 'boolean') {
             parsed.showGoalHistory = false;
           }
@@ -3308,7 +3552,7 @@
       });
 
       // 背景タップでモーダルを閉じる
-      [els.scheduleModal, els.resetModal, els.backupModal, els.routineModal].forEach(modal => {
+      [els.scheduleModal, els.resetModal, els.backupModal, els.routineModal, els.goalEditModal].forEach(modal => {
         modal.addEventListener('click', (e) => {
           if (e.target === modal) modal.classList.remove('open');
         });
