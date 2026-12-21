@@ -358,6 +358,23 @@
       gap: 20px;
     }
 
+    body.theme-private .main-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.theme-private #goalsSection {
+      order: 1;
+    }
+
+    body.theme-private #todoSection {
+      order: 2;
+    }
+
+    body.theme-private #scheduleSection {
+      order: 3;
+    }
+
     .section-card {
       background: var(--bg-card);
       border-radius: 20px;
@@ -2397,16 +2414,20 @@
         els.modePrivateBtn.classList.toggle('active', mode === 'private');
         els.modePrivateBtn.setAttribute('aria-selected', mode === 'private');
 
-        // プライベート用のみ3タブ構成（両方表示 / タイムスケジュール / ToDo&目標）、仕事用は現行維持
+        // プライベート用は2タブ構成（両方表示 / タイムスケジュール）、仕事用は現行維持
         els.goalsTabBtn.style.display = 'none';
         if (state.currentView === 'goals') {
-          state.currentView = 'todo';
+          state.currentView = 'both';
         }
         if (mode === 'private') {
           els.scheduleTabBtn.textContent = 'タイムスケジュール';
-          els.todoTabBtn.textContent = 'ToDo&目標';
+          els.todoTabBtn.style.display = 'none';
+          if (state.currentView === 'todo') {
+            state.currentView = 'both';
+          }
         } else {
           els.scheduleTabBtn.textContent = '予定のみ';
+          els.todoTabBtn.style.display = '';
           els.todoTabBtn.textContent = 'ToDoのみ';
         }
 
@@ -2420,20 +2441,13 @@
             els.scheduleSection.classList.add('hidden');
             els.todoSection.classList.remove('hidden');
             els.goalsSection.classList.remove('hidden');
-            els.goalsSectionTitleText.textContent = '月間カレンダー';
+            els.goalsSectionTitleText.textContent = '目標＆月間カレンダー';
             els.goalCalendarPart.style.display = 'block';
-            els.goalListPart.style.display = 'none';
+            els.goalListPart.style.display = 'block';
           } else if (state.currentView === 'schedule') {
             els.scheduleSection.classList.remove('hidden');
             els.todoSection.classList.add('hidden');
             els.goalsSection.classList.add('hidden');
-          } else if (state.currentView === 'todo') {
-            els.scheduleSection.classList.add('hidden');
-            els.todoSection.classList.remove('hidden');
-            els.goalsSection.classList.remove('hidden');
-            els.goalsSectionTitleText.textContent = '目標リスト';
-            els.goalCalendarPart.style.display = 'none';
-            els.goalListPart.style.display = 'block';
           }
         } else {
           els.scheduleSection.classList.toggle('hidden', state.currentView === 'todo');
