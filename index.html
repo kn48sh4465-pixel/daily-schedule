@@ -1670,57 +1670,63 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--theme-primary)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
             </svg>
-            目標＆月間カレンダー
+            <span id="goalsSectionTitleText">目標＆月間カレンダー</span>
             <span class="section-badge">プライベート専用</span>
           </h2>
         </div>
 
-        <!-- 月間カレンダー（月曜始まり・日曜終わり） -->
-        <div class="goal-cal-nav">
-          <button type="button" class="chip-btn" id="goalPrevMonthBtn">＜ 前月</button>
-          <div id="goalCalMonthLabel" class="goal-cal-month-label">2026年12月</div>
-          <button type="button" class="chip-btn" id="goalNextMonthBtn">翌月 ＞</button>
-        </div>
-
-        <div class="goal-cal-weekdays">
-          <div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div><div>日</div>
-        </div>
-        <div id="goalCalendarGrid" class="goal-cal-grid"></div>
-        <div id="goalCalendarDetail" class="goal-cal-detail">
-          カレンダーの日付をタップすると、その日の目標期限・予定・ToDoを確認・追加できます。
-        </div>
-
-        <!-- 期間タブ（1週間・1ヶ月・1年）＆各上限5個の箇条書き目標 -->
-        <div style="margin-top: 16px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
-          <div style="font-size: 15px; font-weight: 700; color: var(--text-main);">
-            目標リスト（各期間 最大5個）
+        <!-- 月間カレンダー部分 -->
+        <div id="goalCalendarPart">
+          <!-- 月間カレンダー（月曜始まり・日曜終わり） -->
+          <div class="goal-cal-nav">
+            <button type="button" class="chip-btn" id="goalPrevMonthBtn">＜ 前月</button>
+            <div id="goalCalMonthLabel" class="goal-cal-month-label">2026年12月</div>
+            <button type="button" class="chip-btn" id="goalNextMonthBtn">翌月 ＞</button>
           </div>
-          <span id="goalPeriodCountBadge" class="section-badge">0 / 5</span>
+
+          <div class="goal-cal-weekdays">
+            <div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div><div>日</div>
+          </div>
+          <div id="goalCalendarGrid" class="goal-cal-grid"></div>
+          <div id="goalCalendarDetail" class="goal-cal-detail">
+            カレンダーの日付をタップすると、その日の目標期限・予定・ToDoを確認・追加できます。
+          </div>
         </div>
 
-        <div class="goal-period-tabs" role="tablist" aria-label="目標の期間">
-          <button type="button" class="goal-period-tab active" data-goal-period-tab="week">1週間（月〜日）</button>
-          <button type="button" class="goal-period-tab" data-goal-period-tab="month">1ヶ月</button>
-          <button type="button" class="goal-period-tab" data-goal-period-tab="year">1年</button>
-        </div>
-
-        <form id="goalAddForm" class="goal-add-form">
-          <div class="goal-add-row">
-            <input type="text" id="goalTitleInput" class="text-input" placeholder="新しい目標を箇条書きで追加..." maxlength="80" required>
-            <input type="date" id="goalDueInput" class="text-input" aria-label="目標の期限日">
-            <button type="submit" class="add-todo-submit" id="goalAddSubmitBtn">+ 追加</button>
+        <!-- 目標リスト部分 -->
+        <div id="goalListPart">
+          <!-- 期間タブ（1週間・1ヶ月・1年）＆各上限5個の箇条書き目標 -->
+          <div style="margin-top: 16px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-size: 15px; font-weight: 700; color: var(--text-main);">
+              目標リスト（各期間 最大5個）
+            </div>
+            <span id="goalPeriodCountBadge" class="section-badge">0 / 5</span>
           </div>
-        </form>
 
-        <ul id="goalBulletList" class="goal-bullet-list"></ul>
-
-        <!-- 過去の目標履歴（折りたたみ） -->
-        <div id="goalHistoryWrapper" style="margin-top: 16px;">
-          <div class="completed-divider">
-            <span id="goalHistoryCountLabel">過去の目標履歴 (0件)</span>
-            <button type="button" id="toggleGoalHistoryBtn" class="chip-btn">表示する</button>
+          <div class="goal-period-tabs" role="tablist" aria-label="目標の期間">
+            <button type="button" class="goal-period-tab active" data-goal-period-tab="week">1週間（月〜日）</button>
+            <button type="button" class="goal-period-tab" data-goal-period-tab="month">1ヶ月</button>
+            <button type="button" class="goal-period-tab" data-goal-period-tab="year">1年</button>
           </div>
-          <div id="goalHistoryList" class="goal-history-list" style="display: none;"></div>
+
+          <form id="goalAddForm" class="goal-add-form">
+            <div class="goal-add-row">
+              <input type="text" id="goalTitleInput" class="text-input" placeholder="新しい目標を箇条書きで追加..." maxlength="80" required>
+              <input type="date" id="goalDueInput" class="text-input" aria-label="目標の期限日">
+              <button type="submit" class="add-todo-submit" id="goalAddSubmitBtn">+ 追加</button>
+            </div>
+          </form>
+
+          <ul id="goalBulletList" class="goal-bullet-list"></ul>
+
+          <!-- 過去の目標履歴（折りたたみ） -->
+          <div id="goalHistoryWrapper" style="margin-top: 16px;">
+            <div class="completed-divider">
+              <span id="goalHistoryCountLabel">過去の目標履歴 (0件)</span>
+              <button type="button" id="toggleGoalHistoryBtn" class="chip-btn">表示する</button>
+            </div>
+            <div id="goalHistoryList" class="goal-history-list" style="display: none;"></div>
+          </div>
         </div>
       </section>
     </main>
@@ -1731,8 +1737,8 @@
     <div class="bottom-nav-inner">
       <div class="view-tabs">
         <button type="button" class="view-tab-btn active" data-view="both">両方表示</button>
-        <button type="button" class="view-tab-btn" data-view="schedule">予定のみ</button>
-        <button type="button" class="view-tab-btn" data-view="todo">ToDoのみ</button>
+        <button type="button" class="view-tab-btn" id="scheduleTabBtn" data-view="schedule">予定のみ</button>
+        <button type="button" class="view-tab-btn" id="todoTabBtn" data-view="todo">ToDoのみ</button>
         <button type="button" class="view-tab-btn" data-view="goals" id="goalsTabBtn" style="display: none;">目標</button>
       </div>
       <button type="button" class="fab-add-btn" id="bottomAddScheduleBtn">
@@ -2185,6 +2191,11 @@
         scheduleSection: document.getElementById('scheduleSection'),
         todoSection: document.getElementById('todoSection'),
         goalsSection: document.getElementById('goalsSection'),
+        goalsSectionTitleText: document.getElementById('goalsSectionTitleText'),
+        goalCalendarPart: document.getElementById('goalCalendarPart'),
+        goalListPart: document.getElementById('goalListPart'),
+        scheduleTabBtn: document.getElementById('scheduleTabBtn'),
+        todoTabBtn: document.getElementById('todoTabBtn'),
         goalsTabBtn: document.getElementById('goalsTabBtn'),
         scheduleCountBadge: document.getElementById('scheduleCountBadge'),
         scheduleListContainer: document.getElementById('scheduleListContainer'),
@@ -2386,24 +2397,49 @@
         els.modePrivateBtn.classList.toggle('active', mode === 'private');
         els.modePrivateBtn.setAttribute('aria-selected', mode === 'private');
 
-        // プライベート用のみ「目標」タブを表示（仕事用は非表示かつgoalsビューならbothへ戻す）
+        // プライベート用のみ3タブ構成（両方表示 / タイムスケジュール / ToDo&目標）、仕事用は現行維持
+        els.goalsTabBtn.style.display = 'none';
+        if (state.currentView === 'goals') {
+          state.currentView = 'todo';
+        }
         if (mode === 'private') {
-          els.goalsTabBtn.style.display = '';
+          els.scheduleTabBtn.textContent = 'タイムスケジュール';
+          els.todoTabBtn.textContent = 'ToDo&目標';
         } else {
-          els.goalsTabBtn.style.display = 'none';
-          if (state.currentView === 'goals') {
-            state.currentView = 'both';
-          }
+          els.scheduleTabBtn.textContent = '予定のみ';
+          els.todoTabBtn.textContent = 'ToDoのみ';
         }
 
-        // 表示タブ切り替え（両方 / 予定のみ / ToDoのみ / 目標[プライベートのみ]）
+        // 表示タブ切り替え
         document.querySelectorAll('.view-tab-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.view === state.currentView);
         });
-        const isGoalsView = mode === 'private' && state.currentView === 'goals';
-        els.scheduleSection.classList.toggle('hidden', isGoalsView || state.currentView === 'todo');
-        els.todoSection.classList.toggle('hidden', isGoalsView || state.currentView === 'schedule');
-        els.goalsSection.classList.toggle('hidden', !isGoalsView);
+
+        if (mode === 'private') {
+          if (state.currentView === 'both') {
+            els.scheduleSection.classList.add('hidden');
+            els.todoSection.classList.remove('hidden');
+            els.goalsSection.classList.remove('hidden');
+            els.goalsSectionTitleText.textContent = '月間カレンダー';
+            els.goalCalendarPart.style.display = 'block';
+            els.goalListPart.style.display = 'none';
+          } else if (state.currentView === 'schedule') {
+            els.scheduleSection.classList.remove('hidden');
+            els.todoSection.classList.add('hidden');
+            els.goalsSection.classList.add('hidden');
+          } else if (state.currentView === 'todo') {
+            els.scheduleSection.classList.add('hidden');
+            els.todoSection.classList.remove('hidden');
+            els.goalsSection.classList.remove('hidden');
+            els.goalsSectionTitleText.textContent = '目標リスト';
+            els.goalCalendarPart.style.display = 'none';
+            els.goalListPart.style.display = 'block';
+          }
+        } else {
+          els.scheduleSection.classList.toggle('hidden', state.currentView === 'todo');
+          els.todoSection.classList.toggle('hidden', state.currentView === 'schedule');
+          els.goalsSection.classList.add('hidden');
+        }
 
         // 進捗サマリー更新（ToDo + スケジュールの合計進捗）
         const totalItems = modeData.todos.length + modeData.schedules.length;
@@ -2961,7 +2997,7 @@
         });
       });
 
-      // 2. 表示タブ切り替え（両方 / 予定のみ / ToDoのみ / 目標）
+      // 2. 表示タブ切り替え（両方 / タイムスケジュール・予定のみ / ToDo&目標・ToDoのみ）
       document.querySelectorAll('.view-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.currentView = btn.dataset.view;
