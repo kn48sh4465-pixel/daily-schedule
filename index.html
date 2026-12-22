@@ -916,15 +916,6 @@
       color: var(--theme-primary);
     }
 
-    .goal-cal-detail {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      color: var(--text-sub);
-    }
-
     .today-plan-box {
       background: #fff7ed;
       border: 1px solid #fdba74;
@@ -962,72 +953,6 @@
     .today-plan-empty {
       font-size: 12px;
       color: var(--text-sub);
-    }
-
-    .cal-detail-section {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border-color);
-    }
-
-    .cal-detail-section-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .cal-detail-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .cal-detail-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 12.5px;
-      color: var(--text-main);
-    }
-
-    .cal-detail-item.is-done span {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-
-    .cal-inline-form {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .cal-inline-form input[type="time"] {
-      width: 96px;
-      padding: 6px 6px;
-      font-size: 13px;
-    }
-
-    .cal-inline-form input[type="text"] {
-      flex: 1;
-      min-width: 0;
-      padding: 6px 8px;
-      font-size: 13px;
-    }
-
-    .cal-inline-form button {
-      padding: 6px 10px;
-      font-size: 12px;
-      white-space: nowrap;
     }
 
     .goal-period-tabs {
@@ -1427,6 +1352,31 @@
       font-weight: 700;
     }
 
+    .modal-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 14px;
+    }
+
+    .modal-mode-tab {
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: center;
+    }
+
+    .modal-mode-tab.active {
+      background: var(--theme-primary);
+      color: #ffffff;
+    }
+
     .form-group {
       margin-bottom: 14px;
     }
@@ -1770,9 +1720,6 @@
           </div>
           <div id="goalCalendarGrid" class="goal-cal-grid"></div>
           <div id="todayPlanBox" class="today-plan-box"></div>
-          <div id="goalCalendarDetail" class="goal-cal-detail">
-            カレンダーの日付をタップすると、その日の目標期限・予定・ToDoを確認・追加できます。
-          </div>
         </div>
 
         <!-- 目標リスト部分 -->
@@ -1784,19 +1731,6 @@
             </div>
             <span id="goalPeriodCountBadge" class="section-badge">0 / 15</span>
           </div>
-
-          <form id="goalAddForm" class="goal-add-form">
-            <div class="goal-add-row">
-              <select id="goalPeriodSelect" class="text-input" aria-label="目標の期間">
-                <option value="week">1週間（月〜日）</option>
-                <option value="month">1ヶ月</option>
-                <option value="year">1年</option>
-              </select>
-              <input type="text" id="goalTitleInput" class="text-input" placeholder="新しい目標を箇条書きで追加..." maxlength="80" required>
-              <input type="date" id="goalDueInput" class="text-input" aria-label="目標の期限日">
-              <button type="submit" class="add-todo-submit" id="goalAddSubmitBtn">+ 追加</button>
-            </div>
-          </form>
 
           <div id="goalBulletList"></div>
 
@@ -1831,12 +1765,18 @@
     </div>
   </nav>
 
-  <!-- モーダル1：スケジュール追加・編集（ToDoからの昇格兼用） -->
+  <!-- モーダル1：スケジュール追加・編集（ToDoからの昇格兼用／プライベート時は目標追加タブも併設） -->
   <div id="scheduleModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
         <h3 id="scheduleModalTitle" class="modal-title">スケジュールを追加</h3>
         <button type="button" class="mini-icon-btn" id="closeScheduleModalBtn" aria-label="閉じる">✕</button>
+      </div>
+
+      <!-- プライベート用：予定追加 / 目標追加 タブ -->
+      <div id="scheduleModalModeTabs" class="modal-mode-tabs" style="display: none;" role="tablist">
+        <button type="button" class="modal-mode-tab active" data-modal-tab="schedule" role="tab" aria-selected="true">予定追加</button>
+        <button type="button" class="modal-mode-tab" data-modal-tab="goal" role="tab" aria-selected="false">目標追加</button>
       </div>
 
       <form id="scheduleForm">
@@ -1877,6 +1817,29 @@
         <div class="modal-footer">
           <button type="button" class="btn-block btn-secondary" id="cancelScheduleModalBtn">キャンセル</button>
           <button type="submit" class="btn-block btn-primary">保存する</button>
+        </div>
+      </form>
+
+      <form id="goalAddForm" class="goal-add-form" style="display: none; margin-bottom: 0;">
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label class="form-label" for="goalPeriodSelect">目標の期間</label>
+          <select id="goalPeriodSelect" class="text-input" style="width: 100%;" aria-label="目標の期間">
+            <option value="week">1週間（月〜日）</option>
+            <option value="month">1ヶ月</option>
+            <option value="year">1年</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label class="form-label" for="goalTitleInput">目標内容</label>
+          <input type="text" id="goalTitleInput" class="text-input" style="width: 100%;" placeholder="新しい目標を箇条書きで追加..." maxlength="80" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label class="form-label" for="goalDueInput">期限日</label>
+          <input type="date" id="goalDueInput" class="text-input" style="width: 100%;" aria-label="目標の期限日">
+        </div>
+        <div class="modal-footer" style="margin-top: 10px;">
+          <button type="button" class="btn-block btn-secondary" id="cancelGoalAddModalBtn">キャンセル</button>
+          <button type="submit" class="btn-block btn-primary" id="goalAddSubmitBtn">+ 追加</button>
         </div>
       </form>
     </div>
@@ -2293,7 +2256,6 @@
         goalCalMonthLabel: document.getElementById('goalCalMonthLabel'),
         goalCalendarGrid: document.getElementById('goalCalendarGrid'),
         todayPlanBox: document.getElementById('todayPlanBox'),
-        goalCalendarDetail: document.getElementById('goalCalendarDetail'),
         goalPeriodCountBadge: document.getElementById('goalPeriodCountBadge'),
         goalAddForm: document.getElementById('goalAddForm'),
         goalPeriodSelect: document.getElementById('goalPeriodSelect'),
@@ -2315,6 +2277,7 @@
         // モーダル関連
         scheduleModal: document.getElementById('scheduleModal'),
         scheduleModalTitle: document.getElementById('scheduleModalTitle'),
+        scheduleModalModeTabs: document.getElementById('scheduleModalModeTabs'),
         scheduleForm: document.getElementById('scheduleForm'),
         editScheduleId: document.getElementById('editScheduleId'),
         promoteTodoId: document.getElementById('promoteTodoId'),
@@ -2701,7 +2664,6 @@
         });
 
         const plansByDate = goals.calendarPlans || {};
-        const todosByDate = goals.calendarTodos || {};
 
         const cells = [];
         for (let i = 0; i < firstDayOfWeek; i++) {
@@ -2768,71 +2730,6 @@
               </div>
             `;
           }
-        }
-
-        if (selectedGoalDateStr) {
-          const dayItems = entriesByDate[selectedGoalDateStr] || [];
-          const dayPlans = Array.isArray(plansByDate[selectedGoalDateStr]) ? [...plansByDate[selectedGoalDateStr]] : [];
-          dayPlans.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
-          const dayTodos = Array.isArray(todosByDate[selectedGoalDateStr]) ? todosByDate[selectedGoalDateStr] : [];
-
-          const goalsHtml = dayItems.length === 0
-            ? `<div style="font-size: 12px; color: var(--text-muted);">この日に登録された目標はありません。</div>`
-            : dayItems.map(it => {
-                const st = it.status === 'achieved' ? '王冠（達成）' : (it.status === 'missed' ? '号泣（未達）' : '進行中');
-                const tag = it.isCurrent ? '現在' : '履歴';
-                return `<div>・[${tag}] ${escapeHtml(it.label)}：${escapeHtml(it.title)}（${st}）</div>`;
-              }).join('');
-
-          const plansHtml = dayPlans.length === 0
-            ? `<div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">予定はありません。</div>`
-            : `<div class="cal-detail-list">` + dayPlans.map(p => `
-                <div class="cal-detail-item">
-                  <span style="flex: 1; min-width: 0; word-break: break-word;">${p.time ? `<strong>${escapeHtml(p.time)}</strong> ` : ''}${escapeHtml(p.title)}</span>
-                  <button type="button" class="mini-icon-btn" style="width: 24px; height: 24px;" data-cal-action="delete-plan" data-item-id="${p.id}" aria-label="予定を削除">✕</button>
-                </div>
-              `).join('') + `</div>`;
-
-          const todosHtml = dayTodos.length === 0
-            ? `<div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">ToDoはありません。</div>`
-            : `<div class="cal-detail-list">` + dayTodos.map(t => `
-                <div class="cal-detail-item ${t.done ? 'is-done' : ''}">
-                  <button type="button" class="check-circle-btn ${t.done ? 'checked' : ''}" style="width: 22px; height: 22px;" data-cal-action="toggle-todo" data-item-id="${t.id}" aria-label="完了切替">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"/>
-                    </svg>
-                  </button>
-                  <span style="flex: 1; min-width: 0; word-break: break-word;">${escapeHtml(t.title)}</span>
-                  <button type="button" class="mini-icon-btn" style="width: 24px; height: 24px;" data-cal-action="delete-todo" data-item-id="${t.id}" aria-label="ToDoを削除">✕</button>
-                </div>
-              `).join('') + `</div>`;
-
-          els.goalCalendarDetail.innerHTML = `
-            <div style="font-weight: 700; color: var(--text-main); margin-bottom: 6px;">${selectedGoalDateStr} の詳細</div>
-            <div class="cal-detail-section-title">目標</div>
-            ${goalsHtml}
-
-            <div class="cal-detail-section">
-              <div class="cal-detail-section-title">予定（ある日はカレンダーが薄いオレンジ）</div>
-              ${plansHtml}
-              <form id="calPlanAddForm" class="cal-inline-form">
-                <input type="time" id="calPlanTimeInput" class="text-input" aria-label="予定の時間（任意）">
-                <input type="text" id="calPlanTitleInput" class="text-input" placeholder="予定の内容..." maxlength="60" required>
-                <button type="submit" class="add-todo-submit">追加</button>
-              </form>
-            </div>
-
-            <div class="cal-detail-section">
-              <div class="cal-detail-section-title">ToDo</div>
-              ${todosHtml}
-              <form id="calTodoAddForm" class="cal-inline-form">
-                <input type="text" id="calTodoTitleInput" class="text-input" placeholder="ToDoの内容..." maxlength="60" required>
-                <button type="submit" class="add-todo-submit">追加</button>
-              </form>
-            </div>
-          `;
-        } else {
-          els.goalCalendarDetail.textContent = 'カレンダーの日付をタップすると、その日の目標期限・予定・ToDoを確認・追加できます。';
         }
       }
 
@@ -3022,13 +2919,45 @@
       // =========================================
       // スケジュール追加・編集モーダル操作
       // =========================================
+      function setScheduleModalTab(tabName) {
+        const isGoal = state.currentMode === 'private' && tabName === 'goal';
+        els.scheduleModalModeTabs.querySelectorAll('.modal-mode-tab').forEach(btn => {
+          const active = btn.dataset.modalTab === (isGoal ? 'goal' : 'schedule');
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active);
+        });
+        els.scheduleForm.style.display = isGoal ? 'none' : 'block';
+        els.goalAddForm.style.display = isGoal ? 'flex' : 'none';
+        if (isGoal) {
+          els.scheduleModalTitle.textContent = '目標を追加';
+          const period = els.goalPeriodSelect.value || 'week';
+          if (!els.goalDueInput.value) {
+            els.goalDueInput.value = getDefaultDueDateForPeriod(period);
+          }
+          setTimeout(() => els.goalTitleInput.focus(), 50);
+        } else {
+          const editId = els.editScheduleId.value;
+          const promoteId = els.promoteTodoId.value;
+          els.scheduleModalTitle.textContent = editId
+            ? 'スケジュールを編集'
+            : (promoteId ? 'ToDoをスケジュールに登録' : 'スケジュールを追加');
+          setTimeout(() => els.schedTitleInput.focus(), 50);
+        }
+      }
+
       function openScheduleModal(options = {}) {
-        const { editItem = null, promoteTodo = null } = options;
+        const { editItem = null, promoteTodo = null, initialTab = 'schedule' } = options;
         els.scheduleForm.reset();
         els.editScheduleId.value = '';
         els.promoteTodoId.value = '';
 
-        // プライベート用のみ日付入力欄を表示
+        // プライベート用のみ日付入力欄＆予定/目標タブを表示
+        if (state.currentMode === 'private' && !editItem && !promoteTodo) {
+          els.scheduleModalModeTabs.style.display = 'grid';
+        } else {
+          els.scheduleModalModeTabs.style.display = 'none';
+        }
+
         if (state.currentMode === 'private' && !editItem) {
           els.schedDateGroup.style.display = 'block';
           els.schedDateInput.value = selectedGoalDateStr || getTodayDateStr();
@@ -3063,7 +2992,7 @@
         }
 
         els.scheduleModal.classList.add('open');
-        setTimeout(() => els.schedTitleInput.focus(), 50);
+        setScheduleModalTab(initialTab);
       }
 
       function getNextRoundedTime() {
@@ -3160,8 +3089,17 @@
         els.goalTitleInput.value = '';
         saveState();
         renderPrivateGoalsAndCalendar();
+        closeScheduleModal();
         showToast('目標を追加しました');
       });
+
+      els.scheduleModalModeTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-modal-tab]');
+        if (!btn) return;
+        setScheduleModalTab(btn.dataset.modalTab);
+      });
+
+      document.getElementById('cancelGoalAddModalBtn').addEventListener('click', closeScheduleModal);
 
       els.goalPrevMonthBtn.addEventListener('click', () => {
         goalCalMonth--;
@@ -3187,88 +3125,6 @@
         const dateStr = cell.dataset.calDate;
         selectedGoalDateStr = selectedGoalDateStr === dateStr ? null : dateStr;
         renderPrivateGoalsAndCalendar();
-      });
-
-      els.goalCalendarDetail.addEventListener('submit', (e) => {
-        if (!selectedGoalDateStr) return;
-        const goals = state.private.goals;
-        if (!goals.calendarPlans || typeof goals.calendarPlans !== 'object') goals.calendarPlans = {};
-        if (!goals.calendarTodos || typeof goals.calendarTodos !== 'object') goals.calendarTodos = {};
-
-        if (e.target.id === 'calPlanAddForm') {
-          e.preventDefault();
-          const timeInput = document.getElementById('calPlanTimeInput');
-          const titleInput = document.getElementById('calPlanTitleInput');
-          const title = titleInput ? titleInput.value.trim() : '';
-          if (!title) return;
-          if (!Array.isArray(goals.calendarPlans[selectedGoalDateStr])) {
-            goals.calendarPlans[selectedGoalDateStr] = [];
-          }
-          goals.calendarPlans[selectedGoalDateStr].push({
-            id: generateId('cplan'),
-            time: timeInput ? timeInput.value : '',
-            title
-          });
-          saveState();
-          renderGoalCalendar(goals);
-          showToast('予定を追加しました');
-        } else if (e.target.id === 'calTodoAddForm') {
-          e.preventDefault();
-          const titleInput = document.getElementById('calTodoTitleInput');
-          const title = titleInput ? titleInput.value.trim() : '';
-          if (!title) return;
-          if (!Array.isArray(goals.calendarTodos[selectedGoalDateStr])) {
-            goals.calendarTodos[selectedGoalDateStr] = [];
-          }
-          goals.calendarTodos[selectedGoalDateStr].push({
-            id: generateId('ctodo'),
-            title,
-            done: false
-          });
-          saveState();
-          renderGoalCalendar(goals);
-          showToast('ToDoを追加しました');
-        }
-      });
-
-      els.goalCalendarDetail.addEventListener('click', (e) => {
-        if (!selectedGoalDateStr) return;
-        const btn = e.target.closest('[data-cal-action]');
-        if (!btn) return;
-        const action = btn.dataset.calAction;
-        const itemId = btn.dataset.itemId;
-        const goals = state.private.goals;
-
-        if (action === 'delete-plan') {
-          if (Array.isArray(goals.calendarPlans?.[selectedGoalDateStr])) {
-            goals.calendarPlans[selectedGoalDateStr] = goals.calendarPlans[selectedGoalDateStr].filter(p => p.id !== itemId);
-            if (goals.calendarPlans[selectedGoalDateStr].length === 0) {
-              delete goals.calendarPlans[selectedGoalDateStr];
-            }
-            saveState();
-            renderGoalCalendar(goals);
-            showToast('予定を削除しました');
-          }
-        } else if (action === 'toggle-todo') {
-          if (Array.isArray(goals.calendarTodos?.[selectedGoalDateStr])) {
-            const target = goals.calendarTodos[selectedGoalDateStr].find(t => t.id === itemId);
-            if (target) {
-              target.done = !target.done;
-              saveState();
-              renderGoalCalendar(goals);
-            }
-          }
-        } else if (action === 'delete-todo') {
-          if (Array.isArray(goals.calendarTodos?.[selectedGoalDateStr])) {
-            goals.calendarTodos[selectedGoalDateStr] = goals.calendarTodos[selectedGoalDateStr].filter(t => t.id !== itemId);
-            if (goals.calendarTodos[selectedGoalDateStr].length === 0) {
-              delete goals.calendarTodos[selectedGoalDateStr];
-            }
-            saveState();
-            renderGoalCalendar(goals);
-            showToast('ToDoを削除しました');
-          }
-        }
       });
 
       els.goalBulletList.addEventListener('click', (e) => {
