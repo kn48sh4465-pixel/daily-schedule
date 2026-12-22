@@ -925,6 +925,45 @@
       color: var(--text-sub);
     }
 
+    .today-plan-box {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .today-plan-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: #c2410c;
+      margin-bottom: 6px;
+    }
+
+    .today-plan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .today-plan-item {
+      background: #ffffff;
+      border: 1px solid #fed7aa;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .today-plan-empty {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
     .cal-detail-section {
       margin-top: 10px;
       padding-top: 10px;
@@ -1730,6 +1769,7 @@
             <div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div><div>日</div>
           </div>
           <div id="goalCalendarGrid" class="goal-cal-grid"></div>
+          <div id="todayPlanBox" class="today-plan-box"></div>
           <div id="goalCalendarDetail" class="goal-cal-detail">
             カレンダーの日付をタップすると、その日の目標期限・予定・ToDoを確認・追加できます。
           </div>
@@ -2252,6 +2292,7 @@
         goalNextMonthBtn: document.getElementById('goalNextMonthBtn'),
         goalCalMonthLabel: document.getElementById('goalCalMonthLabel'),
         goalCalendarGrid: document.getElementById('goalCalendarGrid'),
+        todayPlanBox: document.getElementById('todayPlanBox'),
         goalCalendarDetail: document.getElementById('goalCalendarDetail'),
         goalPeriodCountBadge: document.getElementById('goalPeriodCountBadge'),
         goalAddForm: document.getElementById('goalAddForm'),
@@ -2695,6 +2736,39 @@
         }
 
         els.goalCalendarGrid.innerHTML = cells.join('');
+
+        // 今日の予定（常にコンパクト表示）
+        if (els.todayPlanBox) {
+          const todayStr = getTodayDateStr();
+          const nowToday = new Date();
+          const todayLabel = `${nowToday.getMonth() + 1}月${nowToday.getDate()}日`;
+          const todayPlans = Array.isArray(plansByDate[todayStr]) ? [...plansByDate[todayStr]] : [];
+          todayPlans.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+          if (todayPlans.length === 0) {
+            els.todayPlanBox.innerHTML = `
+              <div class="today-plan-header">
+                <span>今日の予定（${todayLabel}）</span>
+                <span>0件</span>
+              </div>
+              <div class="today-plan-empty">今日の予定はありません。</div>
+            `;
+          } else {
+            els.todayPlanBox.innerHTML = `
+              <div class="today-plan-header">
+                <span>今日の予定（${todayLabel}）</span>
+                <span>${todayPlans.length}件</span>
+              </div>
+              <div class="today-plan-list">
+                ${todayPlans.map(p => `
+                  <div class="today-plan-item">
+                    ${p.time ? `<strong>${escapeHtml(p.time)}</strong> ` : ''}${escapeHtml(p.title)}
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          }
+        }
 
         if (selectedGoalDateStr) {
           const dayItems = entriesByDate[selectedGoalDateStr] || [];
