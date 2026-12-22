@@ -1727,7 +1727,7 @@
           <!-- 期間別（1週間・1ヶ月・1年）＆各上限5個の箇条書き目標 -->
           <div style="margin-top: 16px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
             <div style="font-size: 15px; font-weight: 700; color: var(--text-main);">
-              目標リスト（週・月・年 各最大5個）
+              目標リスト
             </div>
             <span id="goalPeriodCountBadge" class="section-badge">0 / 15</span>
           </div>
@@ -2532,7 +2532,6 @@
         els.goalBulletList.innerHTML = periods.map(period => {
           const meta = GOAL_PERIOD_META[period];
           const periodItems = allItems.filter(g => g.period === period);
-          const weekNote = period === 'week' ? '（月〜日）' : '';
 
           const itemsHtml = periodItems.length === 0
             ? `<div class="goal-empty-compact">${meta.shortLabel}の目標はまだありません。</div>`
@@ -2551,7 +2550,7 @@
                         <span class="goal-bullet-dot">・</span>
                         <div>
                           <div class="goal-bullet-title">${escapeHtml(item.title)}</div>
-                          <div class="goal-bullet-meta">期限: ${escapeHtml(item.dueDate || '未設定')}${weekNote} ／ ${statusText}</div>
+                          <div class="goal-bullet-meta">期限: ${escapeHtml(item.dueDate || '未設定')} ／ ${statusText}</div>
                         </div>
                       </div>
                       <div style="display: flex; gap: 2px;">
@@ -2585,7 +2584,7 @@
           return `
             <div class="goal-period-group">
               <div class="goal-period-group-header">
-                <span>${meta.label}${weekNote}</span>
+                <span>${meta.label}</span>
                 <span class="section-badge">${periodItems.length} / ${GOAL_MAX_PER_PERIOD}</span>
               </div>
               ${itemsHtml}
