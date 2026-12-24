@@ -358,20 +358,15 @@
       gap: 20px;
     }
 
-    body.theme-private .main-content {
-      display: flex;
-      flex-direction: column;
-    }
-
-    body.theme-private #goalsSection {
+    #goalsSection {
       order: 1;
     }
 
-    body.theme-private #todoSection {
+    #todoSection {
       order: 2;
     }
 
-    body.theme-private #scheduleSection {
+    #scheduleSection {
       order: 3;
     }
 
@@ -1752,8 +1747,8 @@
     <div class="bottom-nav-inner">
       <div class="view-tabs">
         <button type="button" class="view-tab-btn active" data-view="both">ホーム</button>
-        <button type="button" class="view-tab-btn" id="scheduleTabBtn" data-view="schedule">予定のみ</button>
-        <button type="button" class="view-tab-btn" id="todoTabBtn" data-view="todo">ToDoのみ</button>
+        <button type="button" class="view-tab-btn" id="scheduleTabBtn" data-view="schedule">タイムスケジュール</button>
+        <button type="button" class="view-tab-btn" id="todoTabBtn" data-view="todo" style="display: none;">ToDoのみ</button>
         <button type="button" class="view-tab-btn" data-view="goals" id="goalsTabBtn" style="display: none;">目標</button>
       </div>
       <button type="button" class="fab-add-btn" id="bottomAddScheduleBtn">
@@ -2449,21 +2444,12 @@
         els.modePrivateBtn.classList.toggle('active', mode === 'private');
         els.modePrivateBtn.setAttribute('aria-selected', mode === 'private');
 
-        // プライベート用は2タブ構成（両方表示 / タイムスケジュール）、仕事用は現行維持
+        // 仕事用・プライベート用ともに2タブ構成（ホーム / タイムスケジュール）に統一
         els.goalsTabBtn.style.display = 'none';
-        if (state.currentView === 'goals') {
+        els.todoTabBtn.style.display = 'none';
+        els.scheduleTabBtn.textContent = 'タイムスケジュール';
+        if (state.currentView === 'goals' || state.currentView === 'todo') {
           state.currentView = 'both';
-        }
-        if (mode === 'private') {
-          els.scheduleTabBtn.textContent = 'タイムスケジュール';
-          els.todoTabBtn.style.display = 'none';
-          if (state.currentView === 'todo') {
-            state.currentView = 'both';
-          }
-        } else {
-          els.scheduleTabBtn.textContent = '予定のみ';
-          els.todoTabBtn.style.display = '';
-          els.todoTabBtn.textContent = 'ToDoのみ';
         }
 
         // 表示タブ切り替え
@@ -2471,32 +2457,25 @@
           btn.classList.toggle('active', btn.dataset.view === state.currentView);
         });
 
-        if (mode === 'private') {
-          if (state.currentView === 'both') {
-            els.scheduleSection.classList.add('hidden');
-            els.todoSection.classList.remove('hidden');
-            els.goalsSection.classList.remove('hidden');
+        if (state.currentView === 'both') {
+          els.scheduleSection.classList.add('hidden');
+          els.todoSection.classList.remove('hidden');
+          els.goalsSection.classList.remove('hidden');
+          if (mode === 'private') {
             els.goalsSectionTitleText.textContent = '目標＆月間カレンダー';
             els.goalsSectionBadge.textContent = 'プライベート専用';
             els.goalCalendarPart.style.display = 'block';
             els.goalListPart.style.display = 'block';
-          } else if (state.currentView === 'schedule') {
-            els.scheduleSection.classList.remove('hidden');
-            els.todoSection.classList.add('hidden');
-            els.goalsSection.classList.add('hidden');
-          }
-        } else {
-          els.scheduleSection.classList.toggle('hidden', state.currentView === 'todo');
-          els.todoSection.classList.toggle('hidden', state.currentView === 'schedule');
-          if (state.currentView === 'both') {
-            els.goalsSection.classList.remove('hidden');
+          } else {
             els.goalsSectionTitleText.textContent = '月間カレンダー';
             els.goalsSectionBadge.textContent = '仕事用';
             els.goalCalendarPart.style.display = 'block';
             els.goalListPart.style.display = 'none';
-          } else {
-            els.goalsSection.classList.add('hidden');
           }
+        } else if (state.currentView === 'schedule') {
+          els.scheduleSection.classList.remove('hidden');
+          els.todoSection.classList.add('hidden');
+          els.goalsSection.classList.add('hidden');
         }
 
         // 進捗サマリー更新（ToDo + スケジュールの合計進捗）
@@ -3080,7 +3059,7 @@
         });
       });
 
-      // 2. 表示タブ切り替え（両方 / タイムスケジュール・予定のみ / ToDo&目標・ToDoのみ）
+      // 2. 表示タブ切り替え（ホーム / タイムスケジュール）
       document.querySelectorAll('.view-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.currentView = btn.dataset.view;
