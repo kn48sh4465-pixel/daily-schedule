@@ -927,6 +927,14 @@
       font-weight: 700;
       color: #c2410c;
       margin-bottom: 6px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .today-plan-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .today-plan-list {
@@ -943,6 +951,21 @@
       font-size: 12.5px;
       color: var(--text-main);
       word-break: break-word;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .today-plan-goal-note {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #fed7aa;
+      font-size: 11.5px;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
 
     .today-plan-empty {
@@ -2630,6 +2653,15 @@
         renderModeCalendar(goals, true);
       }
 
+      function formatDateLabelJp(dateStr) {
+        if (!dateStr) return '';
+        const parts = dateStr.split('-').map(Number);
+        if (parts.length !== 3) return dateStr;
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        const days = ['日', '月', '火', '水', '木', '金', '土'];
+        return `${parts[1]}月${parts[2]}日(${days[dt.getDay()]})`;
+      }
+
       function renderModeCalendar(calSource, includeGoals) {
         els.goalCalMonthLabel.textContent = `${goalCalYear}年${goalCalMonth}月`;
         // 月曜始まり（0=月, 1=火, ..., 6=日）
@@ -2705,37 +2737,43 @@
 
         els.goalCalendarGrid.innerHTML = cells.join('');
 
-        // 今日の予定（常にコンパクト表示）
+        // 選択日または今日の予定（案1：カレンダー直下の枠を切り替えて表示）
         if (els.todayPlanBox) {
           const todayStr = getTodayDateStr();
-          const nowToday = new Date();
-          const todayLabel = `${nowToday.getMonth() + 1}月${nowToday.getDate()}日`;
-          const todayPlans = Array.isArray(plansByDate[todayStr]) ? [...plansByDate[todayStr]] : [];
-          todayPlans.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+          const targetDateStr = selectedGoalDateStr || todayStr;
+          const isSelectedOther = Boolean(selectedGoalDateStr && selectedGoalDateStr !== todayStr);
+          const headingPrefix = selectedGoalDateStr
+            ? `${formatDateLabelJp(targetDateStr)}の予定`
+            : `今日の予定（${formatDateLabelJp(todayStr)}）`;
 
-          if (todayPlans.length === 0) {
-            els.todayPlanBox.innerHTML = `
-              <div class="today-plan-header">
-                <span>今日の予定（${todayLabel}）</span>
-                <span>0件</span>
+          const dayPlans = Array.isArray(plansByDate[targetDateStr]) ? [...plansByDate[targetDateStr]] : [];
+          dayPlans.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+          const dueGoals = includeGoals ? (entriesByDate[targetDateStr] || []) : [];
+          const goalNoteHtml = dueGoals.length > 0
+            ? `<div class="today-plan-goal-note">${dueGoals.map(g => `<div>・期限目標（${escapeHtml(g.label)}）：${escapeHtml(g.title)}</div>`).join('')}</div>`
+            : '';
+
+          const listHtml = dayPlans.length === 0
+            ? `<div class="today-plan-empty">${isSelectedOther ? 'この日の予定はありません。' : '今日の予定はありません。'}</div>`
+            : `<div class="today-plan-list">${dayPlans.map((p, idx) => `
+                <div class="today-plan-item">
+                  <div>${p.time ? `<strong>${escapeHtml(p.time)}</strong> ` : ''}${escapeHtml(p.title)}</div>
+                  <button type="button" class="mini-icon-btn" data-cal-plan-action="delete" data-cal-date="${escapeHtml(targetDateStr)}" data-plan-id="${escapeHtml(p.id || String(idx))}" aria-label="予定を削除" title="削除">✕</button>
+                </div>
+              `).join('')}</div>`;
+
+          els.todayPlanBox.innerHTML = `
+            <div class="today-plan-header">
+              <span>${headingPrefix}（${dayPlans.length}件）</span>
+              <div class="today-plan-actions">
+                <button type="button" class="chip-btn primary" data-cal-plan-action="add" data-cal-date="${escapeHtml(targetDateStr)}">+ この日に追加</button>
+                ${selectedGoalDateStr ? `<button type="button" class="chip-btn" data-cal-plan-action="clear-select">今日に戻る</button>` : ''}
               </div>
-              <div class="today-plan-empty">今日の予定はありません。</div>
-            `;
-          } else {
-            els.todayPlanBox.innerHTML = `
-              <div class="today-plan-header">
-                <span>今日の予定（${todayLabel}）</span>
-                <span>${todayPlans.length}件</span>
-              </div>
-              <div class="today-plan-list">
-                ${todayPlans.map(p => `
-                  <div class="today-plan-item">
-                    ${p.time ? `<strong>${escapeHtml(p.time)}</strong> ` : ''}${escapeHtml(p.title)}
-                  </div>
-                `).join('')}
-              </div>
-            `;
-          }
+            </div>
+            ${listHtml}
+            ${goalNoteHtml}
+          `;
         }
       }
 
@@ -2952,7 +2990,7 @@
       }
 
       function openScheduleModal(options = {}) {
-        const { editItem = null, promoteTodo = null, initialTab = 'schedule' } = options;
+        const { editItem = null, promoteTodo = null, initialTab = 'schedule', presetDate = null } = options;
         els.scheduleForm.reset();
         els.editScheduleId.value = '';
         els.promoteTodoId.value = '';
@@ -2970,7 +3008,7 @@
           els.schedDateLabel.textContent = state.currentMode === 'work'
             ? '日付（仕事用カレンダーに反映）'
             : '日付（プライベートカレンダーに反映）';
-          els.schedDateInput.value = selectedGoalDateStr || getTodayDateStr();
+          els.schedDateInput.value = presetDate || selectedGoalDateStr || getTodayDateStr();
         } else {
           els.schedDateGroup.style.display = 'none';
           els.schedDateInput.value = '';
@@ -3053,6 +3091,7 @@
           const newMode = btn.dataset.mode;
           if (state.currentMode === newMode) return;
           state.currentMode = newMode;
+          selectedGoalDateStr = null;
           saveState();
           renderAll();
           showToast(newMode === 'work' ? '「仕事用」に切り替えました' : '「プライベート用」に切り替えました');
@@ -3146,6 +3185,49 @@
           renderPrivateGoalsAndCalendar();
         } else {
           renderWorkCalendar();
+        }
+      });
+
+      // カレンダー直下枠の操作（この日に追加 / 削除 / 今日に戻る）
+      els.todayPlanBox.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cal-plan-action]');
+        if (!btn) return;
+        const action = btn.dataset.calPlanAction;
+
+        if (action === 'clear-select') {
+          selectedGoalDateStr = null;
+          if (state.currentMode === 'private') {
+            renderPrivateGoalsAndCalendar();
+          } else {
+            renderWorkCalendar();
+          }
+          return;
+        }
+
+        const dateStr = btn.dataset.calDate;
+        if (action === 'add') {
+          openScheduleModal({ initialTab: 'schedule', presetDate: dateStr });
+          return;
+        }
+
+        if (action === 'delete') {
+          const planId = btn.dataset.planId;
+          const plansByDate = state.currentMode === 'work'
+            ? state.work.calendarPlans
+            : state.private.goals.calendarPlans;
+          if (plansByDate && Array.isArray(plansByDate[dateStr])) {
+            plansByDate[dateStr] = plansByDate[dateStr].filter((p, idx) => (p.id || String(idx)) !== planId);
+            if (plansByDate[dateStr].length === 0) {
+              delete plansByDate[dateStr];
+            }
+            saveState();
+            if (state.currentMode === 'private') {
+              renderPrivateGoalsAndCalendar();
+            } else {
+              renderWorkCalendar();
+            }
+            showToast('カレンダーの予定を削除しました');
+          }
         }
       });
 
